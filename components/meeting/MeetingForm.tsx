@@ -193,7 +193,9 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
                   setScheduledDate(e.target.value);
                   updateScheduledAt(e.target.value, scheduledTime);
                 }}
-                className="h-10 px-3 py-0"
+                // iOS Safari: 네이티브 date input은 고유 최소 너비가 있어 min-w-0만으로는 줄지 않고 옆 칸을 덮는다.
+                // appearance-none으로 네이티브 크기 계산을 끄고, 값 텍스트는 왼쪽 정렬로 맞춘다.
+                className="h-10 appearance-none px-3 py-0 [&::-webkit-date-and-time-value]:text-left"
               />
             )}
           </MeetingField>
