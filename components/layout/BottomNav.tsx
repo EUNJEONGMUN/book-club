@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Calendar, Users, Menu } from 'lucide-react';
+import { MeetingListLoadingHint } from '@/components/meeting/MeetingListLoadingHint';
 import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +18,7 @@ export function BottomNav() {
     <ul className="mx-auto grid max-w-md grid-cols-4">{tabs.map(t => <li key={t.href}>
       <Link
         href={t.href}
+        aria-label={t.label}
         aria-current={t.active ? 'page' : undefined}
         className={cn('flex h-[var(--bottom-nav-row-height)] flex-col items-center justify-center gap-1 text-xs', t.active ? 'font-semibold text-foreground' : 'text-muted-foreground')}
       >
@@ -26,6 +28,7 @@ export function BottomNav() {
           </SeasonalIcon>
         </span>
         <span data-part="nav-label">{t.label}</span>
+        {t.href === '/meetings' && <MeetingListLoadingHint />}
       </Link>
     </li>)}</ul>
   </nav>;
