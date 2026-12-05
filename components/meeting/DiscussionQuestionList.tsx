@@ -103,22 +103,21 @@ function QuestionItem({
     );
   }
 
+  const questionNumber = <span className="text-sm font-semibold text-muted-foreground">Q{index}.</span>;
+
   return (
-    <div className="flex justify-between gap-3">
-      <div className="min-w-0 flex-1 overflow-x-auto [overflow-wrap:anywhere]">
-        <span className="text-sm font-semibold text-muted-foreground mr-2">Q{index}.</span>
-        <div className={`inline ${PREVIEW_PROSE} [&>p]:inline`}>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{question.content}</ReactMarkdown>
-        </div>
-      </div>
+    <div>
       {editable && (
-        <div className="flex gap-1 shrink-0">
-          <Button size="icon" variant="ghost" className="size-11" aria-label={`질문 ${index} 수정`} onClick={() => setEditing(true)}>
-            <Pencil className="w-4 h-4" />
-          </Button>
-          <Button size="icon" variant="ghost" className="size-11" aria-label={`질문 ${index} 삭제`} onClick={() => setConfirmOpen(true)}>
-            <Trash2 className="w-4 h-4 text-danger-foreground" />
-          </Button>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          {questionNumber}
+          <div className="flex shrink-0 gap-1">
+            <Button size="icon" variant="ghost" className="size-11" aria-label={`질문 ${index} 수정`} onClick={() => setEditing(true)}>
+              <Pencil className="w-4 h-4" />
+            </Button>
+            <Button size="icon" variant="ghost" className="size-11" aria-label={`질문 ${index} 삭제`} onClick={() => setConfirmOpen(true)}>
+              <Trash2 className="w-4 h-4 text-danger-foreground" />
+            </Button>
+          </div>
           <ConfirmDialog
             open={confirmOpen}
             onOpenChange={setConfirmOpen}
@@ -129,6 +128,12 @@ function QuestionItem({
           />
         </div>
       )}
+      <div className="min-w-0 overflow-x-auto [overflow-wrap:anywhere]">
+        {!editable && <span className="mr-2">{questionNumber}</span>}
+        <div className={editable ? PREVIEW_PROSE : `inline ${PREVIEW_PROSE} [&>p]:inline`}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{question.content}</ReactMarkdown>
+        </div>
+      </div>
     </div>
   );
 }

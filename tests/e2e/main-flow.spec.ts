@@ -34,6 +34,31 @@ test('로그인 후 그룹 선택 없이 홈과 고정 메뉴를 이용한다', 
   await expect(page.getByRole('button', { name: /새 그룹|그룹 만들기/ })).toHaveCount(0);
 });
 
+test('모임 목록 응답이 지연되면 하단 탭에 로딩 안내를 표시한다', async ({ page }) => {
+  const hold = Promise.withResolvers<void>();
+  await page.route((url) => url.pathname === '/meetings' && url.searchParams.has('_rsc'), async (route) => {
+    await hold.promise;
+    await route.continue();
+  });
+
+  const settingsHeading = page.getByRole('heading', { name: '설정', exact: true });
+  const nav = page.getByRole('navigation', { name: '주 메뉴' });
+  const hint = nav.getByRole('status').filter({ hasText: '모임 목록을 불러오는 중이에요.' });
+  try {
+    await page.goto('/more');
+    await expect(settingsHeading).toBeVisible();
+    await nav.getByRole('link', { name: '모임', exact: true }).click();
+    await expect(hint).toBeVisible();
+    await expect(settingsHeading).toBeVisible();
+    await expect(nav.getByRole('link', { name: '설정', exact: true })).toBeVisible();
+  } finally {
+    hold.resolve();
+  }
+
+  await expect(page.getByRole('combobox', { name: '지난 모임 연도' })).toBeVisible();
+  await expect(hint).toHaveCount(0);
+});
+
 test('홈에서 연 모임 상세는 홈으로 돌아가고 수정 취소 후에도 출발 경로를 유지한다', async ({ page }) => {
   test.slow();
   await expect(page.getByRole('heading', { name: /안녕하세요/ })).toBeVisible();
