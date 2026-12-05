@@ -3,13 +3,34 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { isAuthError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { toast } from 'sonner';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { authPath, sanitizeNext } from '@/lib/auth/safe-next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
+import { SeasonalBookIcon } from '@/components/theme/SeasonalIcon';
+
+function getLoginErrorMessage(error: unknown, method: 'email' | 'google') {
+  if (isAuthError(error)) {
+    if (error.code === 'over_request_rate_limit' || error.status === 429) {
+      return '로그인 시도가 너무 많아요. 잠시 후 다시 시도해 주세요.';
+    }
+    if (method === 'email' && error.code === 'invalid_credentials') {
+      return '이메일과 비밀번호를 다시 확인해 주세요.';
+    }
+    if (method === 'email' && error.code === 'email_not_confirmed') {
+      return '가입할 때 받은 메일에서 이메일 인증을 완료해 주세요.';
+    }
+  }
+  if (isAuthRetryableFetchError(error)) {
+    return '로그인 서비스에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
+  }
+  return method === 'google'
+    ? 'Google 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.'
+    : '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+}
 
 export default function LoginForm({ clubName }: { clubName: string }) {
   return (
@@ -24,9 +45,9 @@ function LoginContent({ clubName }: { clubName: string }) {
   const next = sanitizeNext(searchParams.get('next'));
   const oauthError = searchParams.get('error');
   const oauthMessage = oauthError === 'oauth_cancelled'
-    ? 'Google 로그인이 취소되었습니다. 다시 로그인해주세요.'
+    ? 'Google 로그인이 취소됐어요.'
     : oauthError === 'oauth_callback_failed'
-      ? '로그인을 완료하지 못했습니다. 다시 시도해주세요.'
+      ? '로그인을 완료하지 못했어요. 다시 시도해 주세요.'
       : null;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,22 +58,27 @@ function LoginContent({ clubName }: { clubName: string }) {
   async function signInEmail(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      window.location.replace(next);
+    } catch (error) {
       setLoading(false);
-      toast.error(error.message);
-      return;
+      toast.error(getLoginErrorMessage(error, 'email'));
     }
-    window.location.replace(next);
   }
 
   async function signInOAuth(provider: 'google') {
     const callbackUrl = new URL(authPath('/auth/callback', next), window.location.origin);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: callbackUrl.toString() },
-    });
-    if (error) toast.error(error.message);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: callbackUrl.toString() },
+      });
+      if (error) throw error;
+    } catch (error) {
+      toast.error(getLoginErrorMessage(error, 'google'));
+    }
   }
 
   return (
@@ -61,7 +87,7 @@ function LoginContent({ clubName }: { clubName: string }) {
 
         {/* 헤더 */}
         <div className="text-center space-y-2">
-          <div className="text-4xl"><SeasonalIcon iconRole="book">📖</SeasonalIcon></div>
+          <div className="text-4xl"><SeasonalBookIcon /></div>
           <h1 className="text-2xl font-semibold text-foreground tracking-tight">{clubName}</h1>
           <p className="text-sm text-muted-foreground">함께 책 읽는 사람들</p>
         </div>

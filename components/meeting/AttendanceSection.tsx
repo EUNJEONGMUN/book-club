@@ -19,10 +19,12 @@ export function AttendanceSection({
   meetingId,
   initialAttendances,
   viewerProfile,
+  inDetail = false,
 }: {
   meetingId: string;
   initialAttendances: AttendanceWithProfile[];
   viewerProfile: Profile;
+  inDetail?: boolean;
 }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -62,8 +64,8 @@ export function AttendanceSection({
 
   return (
     <>
-      <AttendanceToggle status={myStatus} onChange={handleChange} />
-      <AttendanceSummary meetingId={meetingId} attendances={optimisticAttendances} />
+      <AttendanceToggle status={myStatus} onChange={handleChange} inDetail={inDetail} />
+      <AttendanceSummary meetingId={meetingId} attendances={optimisticAttendances} inDetail={inDetail} />
     </>
   );
 }

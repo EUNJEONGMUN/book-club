@@ -24,7 +24,7 @@ export function ServerActionErrorBoundary() {
     function handler(e: PromiseRejectionEvent) {
       if (!isServerActionNetworkError(e.reason)) return;
       e.preventDefault(); // 콘솔에 unhandled rejection 로그 안 남기게
-      toast.error('네트워크 연결이 불안정해요. 다시 시도해주세요.');
+      toast.error('네트워크 연결이 불안정해요. 다시 시도해 주세요.');
     }
     window.addEventListener('unhandledrejection', handler);
     return () => window.removeEventListener('unhandledrejection', handler);

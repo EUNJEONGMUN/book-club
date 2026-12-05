@@ -1,4 +1,4 @@
-import { BellRing, CandyCane, Gift, Snowflake, TreePine, type LucideIcon } from 'lucide-react';
+import { BellRing, BookOpen, CandyCane, Gift, MapPin, Snowflake, TreePine, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { SeasonalTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -32,6 +32,14 @@ export function SeasonalMemberIcon({ memberId, children }: { memberId: string; c
   }
   const role = memberAvatarRoles[hash % memberAvatarRoles.length];
   return <SeasonalIcon iconRole={role} className="size-5">{children}</SeasonalIcon>;
+}
+
+export function SeasonalBookIcon() {
+  return <SeasonalIcon iconRole="book"><BookOpen className="inline-block size-[1em] align-[-0.125em]" /></SeasonalIcon>;
+}
+
+export function SeasonalLocationIcon() {
+  return <SeasonalIcon iconRole="location"><MapPin className="inline-block size-[1em] align-[-0.125em]" /></SeasonalIcon>;
 }
 
 export function SeasonalIcon({ iconRole, children, className }: {

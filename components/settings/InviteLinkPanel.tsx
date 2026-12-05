@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Copy, Trash2, Loader2, Key } from 'lucide-react';
 import { rotateInvite, revokeInvite } from '@/lib/actions/club';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { Invite } from '@/lib/types';
 
 export function InviteLinkPanel({
@@ -14,7 +15,7 @@ export function InviteLinkPanel({
 }) {
   const [invite, setInvite] = useState<{ token: string } | null>(initialInvite);
   const [creating, setCreating] = useState(false);
-  const [revoking, setRevoking] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [origin, setOrigin] = useState('');
 
   useEffect(() => {
@@ -32,25 +33,25 @@ export function InviteLinkPanel({
       setInvite(result.invite);
       toast.success('초대링크를 만들었어요.');
     } catch {
-      toast.error('초대링크 발급 결과를 확인하지 못했습니다. 새로고침해 확인해주세요.');
+      toast.error('초대링크 발급 결과를 확인하지 못했어요. 새로고침해 확인해 주세요.');
     } finally {
       setCreating(false);
     }
   }
 
   async function handleRevoke() {
-    if (revoking) return;
-    if (!confirm('현재 초대링크가 폐기됩니다. 계속할까요?')) return;
-    setRevoking(true);
     try {
       const result = await revokeInvite();
-      if (!result.ok) return toast.error(result.error);
+      if (!result.ok) {
+        toast.error(result.error);
+        return false;
+      }
       setInvite(null);
       toast.success('초대링크를 폐기했어요.');
+      return true;
     } catch {
-      toast.error('초대링크 폐기 결과를 확인하지 못했습니다. 새로고침해 확인해주세요.');
-    } finally {
-      setRevoking(false);
+      toast.error('초대링크 폐기 결과를 확인하지 못했어요. 새로고침해 확인해 주세요.');
+      return false;
     }
   }
 
@@ -60,7 +61,7 @@ export function InviteLinkPanel({
       await navigator.clipboard.writeText(new URL(invitePath, window.location.origin).href);
       toast.success('초대링크가 복사됐어요.');
     } catch {
-      toast.error('복사에 실패했어요. 직접 선택해서 복사해주세요.');
+      toast.error('복사에 실패했어요. 직접 선택해서 복사해 주세요.');
     }
   }
 
@@ -81,8 +82,8 @@ export function InviteLinkPanel({
               <Copy className="w-4 h-4" />
               복사
             </Button>
-            <Button variant="outline" size="sm" onClick={handleRevoke} disabled={revoking} className="flex-1 gap-1">
-              {revoking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+            <Button variant="outline" size="sm" onClick={() => setConfirmOpen(true)} className="flex-1 gap-1">
+              <Trash2 className="w-4 h-4" />
               폐기
             </Button>
           </div>
@@ -96,6 +97,15 @@ export function InviteLinkPanel({
           </Button>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="초대링크를 폐기할까요?"
+        description="기존 링크로는 더 이상 가입을 신청할 수 없어요."
+        confirmLabel="폐기"
+        pendingLabel="폐기 중..."
+        onConfirm={handleRevoke}
+      />
     </section>
   );
 }

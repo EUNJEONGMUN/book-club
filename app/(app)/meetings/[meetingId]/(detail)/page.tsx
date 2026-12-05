@@ -1,5 +1,6 @@
 import { requireMember } from '@/lib/auth/membership';
 import { notFound } from 'next/navigation';
+import { FileText, ImageIcon } from 'lucide-react';
 import { getMeetingDetail } from '@/lib/queries/meetings';
 import { getCurrentProfile, getActiveMembers } from '@/lib/queries/members';
 import { getMeetingDetailNavigation, type MeetingDetailSearchParams } from '@/lib/meeting-navigation';
@@ -7,7 +8,7 @@ import { canEditMeeting } from '@/lib/meeting-permissions';
 import { getMeetingReviews } from '@/lib/queries/reviews';
 import { getKoreanMeetingDateTime, hasMeetingStarted } from '@/lib/meeting-time';
 import { MeetingDetailHeader } from '@/components/meeting/MeetingDetailHeader';
-import { ShareMeetingButton } from '@/components/meeting/ShareMeetingButton';
+import { MeetingSectionTitle } from '@/components/meeting/MeetingSectionTitle';
 import { DiscussionQuestionList } from '@/components/meeting/DiscussionQuestionList';
 import { DiscussionQuestionForm } from '@/components/meeting/DiscussionQuestionForm';
 import { DiscussionFileUploader } from '@/components/meeting/DiscussionFileUploader';
@@ -29,6 +30,7 @@ export default async function MeetingDetailPage({ params, searchParams }: {
   const isAdmin = myRole === 'admin';
   const reviews = await getMeetingReviews(meeting.id);
   const isPastMeeting = hasMeetingStarted(meeting.scheduled_at);
+  const attendee = isPastMeeting ? null : me;
   const listYear = isPastMeeting ? Number(getKoreanMeetingDateTime(meeting.scheduled_at).date.slice(0, 4)) : undefined;
   const { fromHome, bookshelfYear, search } = getMeetingDetailNavigation(navigation, listYear);
 
@@ -48,9 +50,16 @@ export default async function MeetingDetailPage({ params, searchParams }: {
         listYear={listYear}
         bookshelfYear={bookshelfYear}
       />
-      <ShareMeetingButton />
+      {attendee && (
+        <AttendanceSection
+          meetingId={meeting.id}
+          initialAttendances={meeting.attendances}
+          viewerProfile={attendee}
+          inDetail
+        />
+      )}
       <section className="space-y-3">
-        <p className="text-sm font-medium">발제 자료</p>
+        <MeetingSectionTitle>발제 자료</MeetingSectionTitle>
         {canEdit && (
           <DiscussionFileUploader
             meetingId={meeting.id}
@@ -62,6 +71,7 @@ export default async function MeetingDetailPage({ params, searchParams }: {
           const url = meeting.discussion_file_url;
           const storedName = meeting.discussion_file_name;
           const isPdf = /\.pdf(\?|$)/i.test(url);
+          const FileIcon = isPdf ? FileText : ImageIcon;
           let fallback = '';
           try {
             fallback = decodeURIComponent(url.split('/').pop()?.split('?')[0] ?? '');
@@ -77,25 +87,19 @@ export default async function MeetingDetailPage({ params, searchParams }: {
               rel="noopener noreferrer"
               className="flex items-center gap-2 p-3 bg-muted/50 rounded-xl border border-border text-sm text-foreground hover:bg-muted transition-colors"
             >
-              {isPdf ? '📄' : '🖼️'} {name}
+              <FileIcon aria-hidden="true" className="size-4 shrink-0" />
+              {name}
             </a>
           );
         })()}
       </section>
-      {/* 참석 현황: 미래 + 멤버는 토글+카운트 한 묶음(AttendanceSection),
-          지난 모임은 보기 전용 (작성자·관리자는 수정 모드 진입 가능). */}
-      {!isPastMeeting && myRole && me ? (
-        <AttendanceSection
-          meetingId={meeting.id}
-          initialAttendances={meeting.attendances}
-          viewerProfile={me}
-        />
-      ) : (
+      {!attendee && (
         <AttendanceSummary
           meetingId={meeting.id}
           attendances={meeting.attendances}
           eligibleMembers={eligibleMembers}
           canEdit={canEditAttendance}
+          inDetail
         />
       )}
       <DiscussionQuestionList meetingId={meeting.id} questions={meeting.questions} canEdit={canEdit} />

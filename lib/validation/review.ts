@@ -7,8 +7,8 @@ export const reviewFormSchema = z.object({
   content: z
     .string()
     .trim()
-    .min(1, '내용을 입력해주세요.')
-    .max(200, '200자 이내로 입력해주세요.'),
+    .min(1, '내용을 입력해 주세요.')
+    .max(200, '200자 이내로 입력해 주세요.'),
   visibility: z.enum(REVIEW_VISIBILITY),
 });
 

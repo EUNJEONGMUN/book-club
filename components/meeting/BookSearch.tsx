@@ -90,7 +90,7 @@ export function BookSearch({ query, onQueryChange, onSelect }: Props) {
               검색 중...
             </div>
           ) : results.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">검색 결과가 없습니다.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">검색 결과가 없어요.</p>
           ) : (
             <ul className="max-h-60 overflow-y-auto divide-y divide-border">
               {results.map((book, i) => (

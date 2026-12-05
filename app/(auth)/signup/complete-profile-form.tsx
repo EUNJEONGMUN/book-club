@@ -22,7 +22,7 @@ export function CompleteProfileForm({ userEmail, next }: { userEmail: string; ne
     const profile = await createProfile(displayName);
     setLoading(false);
     if (!profile.ok) return toast.error(profile.error);
-    toast.success('가입 완료!');
+    toast.success('가입했어요.');
     router.push(next);
     router.refresh();
   }
@@ -38,7 +38,7 @@ export function CompleteProfileForm({ userEmail, next }: { userEmail: string; ne
       <p className="text-sm text-muted-foreground">
         <span className="font-medium text-foreground">{userEmail}</span>로 로그인되었어요.
         <br />
-        모임에서 사용할 이름을 입력해주세요.
+        모임에서 사용할 이름을 입력해 주세요.
       </p>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-1.5">

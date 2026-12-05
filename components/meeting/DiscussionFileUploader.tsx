@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import * as Sentry from '@sentry/nextjs';
 import { FileText, ImageIcon, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { CandidateQuestionsEditor, newCandidate, type Candidate } from '@/components/meeting/CandidateQuestionsEditor';
 import {
   prepareDiscussionFileUpload,
@@ -28,6 +29,7 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [saving, setSaving] = useState(false);
@@ -70,11 +72,11 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
       setFileUrl(result.url);
       setDisplayName(result.fileName);
       setCandidates([]);
-      toast.success('파일이 업로드되었습니다.');
+      toast.success('파일을 올렸어요.');
     } catch (e) {
       console.error('[DiscussionFileUploader:handleFileChange]', e);
       Sentry.captureException(e, { tags: { component: 'DiscussionFileUploader', step: 'fileChange' } });
-      toast.error('파일 변경 결과를 확인하지 못했습니다. 페이지를 새로고침해 확인해주세요.');
+      toast.error('파일 변경 결과를 확인하지 못했어요. 페이지를 새로고침해 확인해 주세요.');
     } finally {
       setUploading(false);
       setUploadProgress(null);
@@ -82,13 +84,24 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
   }
 
   async function handleRemove() {
-    if (fileControlsDisabled || !confirm('파일을 삭제할까요?')) return;
+    if (fileControlsDisabled) return false;
     setRemoving(true);
-    const r = await removeDiscussionFile(meetingId, fileUrl).finally(() => setRemoving(false));
-    if (!r.ok) return toast.error(r.error);
-    setFileUrl(null);
-    setDisplayName(null);
-    setCandidates([]);
+    try {
+      const r = await removeDiscussionFile(meetingId, fileUrl);
+      if (!r.ok) {
+        toast.error(r.error);
+        return false;
+      }
+      setFileUrl(null);
+      setDisplayName(null);
+      setCandidates([]);
+      return true;
+    } catch {
+      toast.error('파일 삭제 결과를 확인하지 못했어요.');
+      return false;
+    } finally {
+      setRemoving(false);
+    }
   }
 
   async function handleExtract() {
@@ -98,11 +111,11 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
       const result = await extractQuestionsFromPdf(meetingId, fileUrl);
       if (!result.ok) return toast.error(result.error);
       setCandidates(result.questions.map((content) => newCandidate(content)));
-      toast.success(`${result.questions.length}개의 질문을 추출했습니다.`);
+      toast.success(`${result.questions.length}개의 질문을 추출했어요.`);
     } catch (e) {
       console.error('[DiscussionFileUploader:handleExtract]', e);
       Sentry.captureException(e, { tags: { component: 'DiscussionFileUploader', step: 'extract' } });
-      toast.error('발제문을 추출하지 못했습니다. 다시 시도해주세요.');
+      toast.error('발제문을 추출하지 못했어요. 다시 시도해 주세요.');
     } finally {
       setExtracting(false);
     }
@@ -118,12 +131,12 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
     try {
       const result = await addQuestionsInBulk(meetingId, filtered);
       if (!result.ok) return toast.error(result.error);
-      toast.success(`${filtered.length}개의 질문이 추가되었습니다.`);
+      toast.success(`${filtered.length}개의 질문을 추가했어요.`);
       setCandidates([]);
     } catch (e) {
       console.error('[DiscussionFileUploader:handleSaveCandidates]', e);
       Sentry.captureException(e, { tags: { component: 'DiscussionFileUploader', step: 'saveCandidates' } });
-      toast.error('저장 결과를 확인하지 못했습니다. 발제문 목록을 확인한 뒤 다시 시도해주세요.');
+      toast.error('저장 결과를 확인하지 못했어요. 발제문 목록을 확인한 뒤 다시 시도해 주세요.');
     } finally {
       setSaving(false);
     }
@@ -158,6 +171,7 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
             type="button"
             variant="outline"
             size="sm"
+            className="rounded-lg"
             disabled={fileControlsDisabled}
             onClick={() => inputRef.current?.click()}
           >
@@ -167,8 +181,8 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
             type="button"
             aria-label="발제 파일 삭제"
             disabled={fileControlsDisabled}
-            onClick={handleRemove}
-            className="text-muted-foreground hover:text-danger-foreground transition-colors disabled:opacity-50"
+            onClick={() => setConfirmOpen(true)}
+            className="inline-grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-danger-foreground transition-colors disabled:opacity-50"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -209,19 +223,19 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
             {extracting ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" />AI가 발제문을 추출하고 있어요...</>
             ) : (
-              '📄 발제문 생성 (PDF에서 질문 추출)'
+              <><FileText aria-hidden="true" className="size-4" />발제문 생성 (PDF에서 질문 추출)</>
             )}
           </Button>
           {extracting ? (
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-warning border border-warning-border text-xs text-warning-foreground">
+            <div className="flex items-start gap-2 p-2.5 rounded-xl bg-warning border border-warning-border text-xs text-warning-foreground">
               <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <p className="font-medium">PDF 분석 중 — 보통 30초~2분 정도 소요됩니다</p>
-                <p className="text-warning-foreground">페이지를 닫지 마시고 잠시만 기다려주세요.</p>
+                <p className="font-medium">PDF를 분석하고 있어요. 보통 30초~2분 정도 걸려요.</p>
+                <p className="text-warning-foreground">페이지를 닫지 마시고 잠시만 기다려 주세요.</p>
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground px-1">AI가 PDF를 분석합니다 (30초~2분 소요)</p>
+            <p className="text-xs text-muted-foreground px-1">PDF에서 질문을 찾는 데 30초~2분 정도 걸려요.</p>
           )}
         </div>
       )}
@@ -236,6 +250,15 @@ export function DiscussionFileUploader({ meetingId, currentFileUrl, currentFileN
           saving={saving}
         />
       )}
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="파일을 삭제할까요?"
+        description={fileName ? `“${fileName}” 파일을 삭제해요.` : undefined}
+        confirmLabel="삭제"
+        pendingLabel="삭제 중..."
+        onConfirm={handleRemove}
+      />
     </div>
   );
 }

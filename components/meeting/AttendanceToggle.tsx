@@ -2,6 +2,7 @@
 
 import type { AttendanceStatus } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { MeetingSectionTitle } from './MeetingSectionTitle';
 
 const OPTIONS: { value: AttendanceStatus; label: string }[] = [
   { value: 'attending', label: '참석' },
@@ -16,13 +17,15 @@ const OPTIONS: { value: AttendanceStatus; label: string }[] = [
 export function AttendanceToggle({
   status,
   onChange,
+  inDetail = false,
 }: {
   status: AttendanceStatus | null;
   onChange: (s: AttendanceStatus) => void;
+  inDetail?: boolean;
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium">내 참석 여부</p>
+      {inDetail ? <MeetingSectionTitle>내 참석 여부</MeetingSectionTitle> : <p className="text-sm font-medium">내 참석 여부</p>}
       <div className="grid grid-cols-3 gap-2">
         {OPTIONS.map((o) => (
           <button
@@ -30,7 +33,8 @@ export function AttendanceToggle({
             type="button"
             onClick={() => onChange(o.value)}
             className={cn(
-              'py-3 rounded border text-sm font-medium transition',
+              'py-3 border text-sm font-medium transition',
+              inDetail ? 'rounded-lg' : 'rounded',
               status === o.value
                 ? 'bg-primary text-primary-foreground border-primary'
                 : 'bg-card text-foreground border-border hover:bg-muted/50'

@@ -5,7 +5,7 @@ import { getCurrentProfile } from '@/lib/queries/members';
 import { NextMeetingCard } from '@/components/meeting/NextMeetingCard';
 import { buttonVariants } from '@/components/ui/button';
 import { SeasonalDecoration } from '@/components/theme/SeasonalDecoration';
-import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
+import { SeasonalBookIcon } from '@/components/theme/SeasonalIcon';
 
 export default async function HomePage() {
   await requireMember();
@@ -23,7 +23,7 @@ export default async function HomePage() {
         <NextMeetingCard meeting={next} viewerProfile={me} />
       ) : !next ? (
         <div className="text-center py-12 space-y-3 border-2 border-dashed rounded">
-          <p className="text-3xl"><SeasonalIcon iconRole="book">📚</SeasonalIcon></p>
+          <p className="text-3xl"><SeasonalBookIcon /></p>
           <p className="text-muted-foreground">아직 예정된 모임이 없어요</p>
           <Link href="/meetings/new?from=home" className={buttonVariants({ className: 'min-h-11' })}>
             모임 만들기

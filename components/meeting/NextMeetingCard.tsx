@@ -4,7 +4,7 @@ import { meetingFromHomeSearch } from '@/lib/meeting-navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
 import { AttendanceSection } from './AttendanceSection';
-import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
+import { SeasonalBookIcon, SeasonalLocationIcon } from '@/components/theme/SeasonalIcon';
 import type { Meeting, Profile, Attendance } from '@/lib/types';
 
 type Props = {
@@ -30,7 +30,7 @@ export function NextMeetingCard({ meeting, viewerProfile }: Props) {
             {meeting.book_cover_url ? (
               <img src={meeting.book_cover_url} alt="" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-3xl"><SeasonalIcon iconRole="book">📚</SeasonalIcon></span>
+              <span className="text-3xl"><SeasonalBookIcon /></span>
             )}
           </div>
           <div className="flex-1 space-y-1">
@@ -41,7 +41,7 @@ export function NextMeetingCard({ meeting, viewerProfile }: Props) {
               {month}월 {day}일 ({weekday}) {time}
             </p>
             <p className="text-xs text-muted-foreground">발제자: {meeting.host.display_name}</p>
-            <p className="text-xs text-muted-foreground"><SeasonalIcon iconRole="location">📍</SeasonalIcon> {meeting.location_name}</p>
+            <p className="text-xs text-muted-foreground"><SeasonalLocationIcon /> {meeting.location_name}</p>
           </div>
         </div>
 

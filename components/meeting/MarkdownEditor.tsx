@@ -12,7 +12,7 @@ export const PREVIEW_PROSE = [
   '[&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-1 [&_li]:my-0',
   '[&_table]:my-2 [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1 [&_th]:bg-muted [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1',
   '[&_:not(pre)>code]:bg-muted/70 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:rounded [&_:not(pre)>code]:text-foreground',
-  '[&_pre]:bg-muted [&_pre]:border [&_pre]:border-border [&_pre]:p-3 [&_pre]:rounded-md [&_pre]:overflow-x-auto [&_pre]:my-2',
+  '[&_pre]:bg-muted [&_pre]:border [&_pre]:border-border [&_pre]:p-3 [&_pre]:rounded-xl [&_pre]:overflow-x-auto [&_pre]:my-2',
   '[&_a]:text-muted-foreground [&_a]:underline',
   '[&_strong]:font-semibold [&_em]:italic [&_del]:line-through [&_del]:text-muted-foreground',
 ].join(' ');
@@ -86,7 +86,7 @@ export function MarkdownEditor({ value, onChange, mode, onRequestTextMode, place
         onClick={handlePreviewClick}
         onKeyDown={(e) => e.key === 'Enter' && onRequestTextMode?.()}
         title="클릭하여 편집 (링크는 새 탭으로 열림)"
-        className="min-h-[6rem] px-3 py-2 rounded-md border border-border bg-card text-sm cursor-text hover:border-border hover:bg-muted/50 transition-colors"
+        className="min-h-[6rem] px-3 py-2 rounded-lg border border-border bg-card text-sm cursor-text hover:border-border hover:bg-muted/50 transition-colors"
       >
         {previewSource ? (
           <div className={`${PREVIEW_PROSE} ${isEmpty ? '[&_*]:text-muted-foreground [&>p]:text-muted-foreground' : ''}`}>
@@ -129,7 +129,7 @@ type TabsProps = {
 
 export function MarkdownModeTabs({ mode, onChange }: TabsProps) {
   return (
-    <div className="flex items-center text-xs text-muted-foreground border border-border rounded-md overflow-hidden">
+    <div className="flex items-center text-xs text-muted-foreground border border-border rounded-lg overflow-hidden">
       <button
         type="button"
         onClick={() => onChange('preview')}

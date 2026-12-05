@@ -4,8 +4,8 @@ const optionalUrl = z.union([z.url('올바른 URL 형식이 아닙니다'), z.li
 
 const scheduledAt = z
   .string()
-  .min(1, '일시를 선택해주세요')
-  .pipe(z.iso.datetime({ local: true, offset: true, error: '올바른 일시를 선택해주세요' }))
+  .min(1, '일시를 선택해 주세요')
+  .pipe(z.iso.datetime({ local: true, offset: true, error: '올바른 일시를 선택해 주세요' }))
   // 모임 입력 폼의 날짜와 시각은 한국 표준시(KST)다.
   .transform((value) => /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}+09:00`);
 
@@ -19,7 +19,7 @@ const optionalWithPlaceholder = (placeholder: string, max: number) =>
     .transform((v) => (v && v.length > 0 ? v : placeholder));
 
 export const meetingFormSchema = z.object({
-  host_id: z.guid('올바른 발제자를 선택해주세요').optional(),
+  host_id: z.guid('올바른 발제자를 선택해 주세요').optional(),
   book_title: optionalWithPlaceholder('미정', 200),
   // 저자는 비어도 됨 (책 자체가 미정이면 저자도 자연스럽게 비움)
   book_author: z.string().trim().max(100).optional().default(''),

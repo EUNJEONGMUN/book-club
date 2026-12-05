@@ -15,7 +15,7 @@ export async function searchPlaces(
   if (!query.trim()) return { ok: true, places: [] };
 
   const apiKey = process.env.KAKAO_REST_API_KEY;
-  if (!apiKey) return { ok: false, error: 'KAKAO_REST_API_KEY가 설정되지 않았습니다.' };
+  if (!apiKey) return { ok: false, error: '검색을 사용할 수 없어요. 관리자에게 문의해 주세요.' };
 
   try {
     const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&size=8`;
@@ -24,7 +24,7 @@ export async function searchPlaces(
       cache: 'no-store',
     });
 
-    if (!res.ok) return { ok: false, error: '장소 검색에 실패했습니다.' };
+    if (!res.ok) return { ok: false, error: '장소 검색에 실패했어요.' };
 
     const json = await res.json();
     const places: KakaoPlace[] = (json.documents ?? []).map((d: {
@@ -43,6 +43,6 @@ export async function searchPlaces(
   } catch (e) {
     console.error('[searchPlaces]', e);
     Sentry.captureException(e, { tags: { action: 'searchPlaces' } });
-    return { ok: false, error: '네트워크 오류가 발생했습니다.' };
+    return { ok: false, error: '네트워크 오류가 발생했어요.' };
   }
 }

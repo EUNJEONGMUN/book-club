@@ -8,12 +8,14 @@ export function ShareMeetingButton() {
   return (
     <Button
       type="button"
-      variant="outline"
-      className="min-h-11 w-full gap-2 border-border text-foreground"
+      variant="ghost"
+      size="icon"
+      className="size-11 text-muted-foreground hover:text-foreground"
+      aria-label="모임 링크 공유"
+      title="모임 링크 공유"
       onClick={() => shareMeetingLink(window.location.href)}
     >
-      <Share2 className="w-4 h-4" />
-      모임 링크 공유
+      <Share2 aria-hidden="true" className="size-5" />
     </Button>
   );
 }

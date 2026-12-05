@@ -15,7 +15,7 @@ import { profileFormSchema } from '@/lib/validation/profile';
 async function uploadAvatar(file: File) {
   const supabase = getSupabaseBrowser();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('로그인이 필요합니다');
+  if (!user) throw new Error('로그인이 필요해요.');
   const id = crypto.randomUUID();
   const { error } = await supabase.storage.from('avatars').upload(`${user.id}/${id}`, file);
   if (error) throw error;
@@ -55,10 +55,10 @@ export function ProfileForm({
       setSavedAvatarUrl(r.profile.avatar_url);
       setPhoto(null);
       uploadedPhoto.current = null;
-      toast.success('저장되었습니다');
+      toast.success('저장했어요.');
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : '프로필을 저장하지 못했습니다.');
+      toast.error(error instanceof Error ? error.message : '프로필을 저장하지 못했어요.');
     } finally {
       setLoading(false);
     }

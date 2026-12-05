@@ -65,7 +65,7 @@ export function CandidateQuestionsEditor({ candidates, onChange, onSave, onCance
         type="button"
         variant="outline"
         size="sm"
-        className="w-full border-dashed border-warning-border text-warning-foreground hover:bg-warning"
+        className="w-full rounded-lg border-dashed border-warning-border text-warning-foreground hover:bg-warning"
         onClick={() => onChange([...candidates, newCandidate()])}
       >
         <Plus className="w-4 h-4 mr-1" />
@@ -77,7 +77,7 @@ export function CandidateQuestionsEditor({ candidates, onChange, onSave, onCance
           type="button"
           variant="outline"
           size="sm"
-          className="border-warning-border text-warning-foreground"
+          className="rounded-lg border-warning-border text-warning-foreground"
           onClick={onCancel}
         >
           취소
@@ -85,7 +85,7 @@ export function CandidateQuestionsEditor({ candidates, onChange, onSave, onCance
         <Button
           type="button"
           size="sm"
-          className="flex-1"
+          className="flex-1 rounded-lg"
           disabled={saving || nonEmptyCount === 0}
           onClick={onSave}
         >
@@ -120,7 +120,7 @@ function CandidateItem({ index, total, value, onChange, onRemove, onMoveUp, onMo
   const [mode, setMode] = useState<'text' | 'preview'>('preview');
 
   return (
-    <div className="rounded-lg border border-warning-border bg-card overflow-hidden">
+    <div className="rounded-xl border border-warning-border bg-card overflow-hidden">
       <div className="flex items-center justify-between px-2 py-1.5 bg-warning/60 border-b border-warning-border/60">
         <span className="text-xs font-semibold text-warning-foreground">Q{index + 1}</span>
         <div className="flex items-center gap-1">
