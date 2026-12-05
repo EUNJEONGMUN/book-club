@@ -8,8 +8,8 @@ import { getSupabaseServer } from '@/lib/supabase/server';
 import { notifyAdminsOnApply } from '@/lib/notifications/admin-apply';
 
 const clubSettingsSchema = z.object({
-  name: z.string().trim().min(1, '모임 이름을 입력해주세요.').max(50, '모임 이름은 50자 이내로 입력해주세요.'),
-  description: z.string().trim().max(500, '설명은 500자 이내로 입력해주세요.').optional().nullable(),
+  name: z.string().trim().min(1, '모임 이름을 입력해 주세요.').max(50, '모임 이름은 50자 이내로 입력해 주세요.'),
+  description: z.string().trim().max(500, '설명은 500자 이내로 입력해 주세요.').optional().nullable(),
 });
 
 function refreshMembership() {
@@ -35,10 +35,10 @@ export async function approveMember(userId: string): Promise<
   if (error) {
     console.error('[approveMember]', error);
     Sentry.captureException(error, { tags: { action: 'approveMember' } });
-    return { ok: false, error: '승인에 실패했습니다.' };
+    return { ok: false, error: '승인에 실패했어요.' };
   }
   if (!data || data.length === 0) {
-    return { ok: false, error: '권한이 없거나 이미 처리된 신청입니다.' };
+    return { ok: false, error: '권한이 없거나 이미 처리된 신청이에요.' };
   }
   refreshMembership();
   return { ok: true };
@@ -59,10 +59,10 @@ export async function rejectMember(userId: string): Promise<
   if (error) {
     console.error('[rejectMember]', error);
     Sentry.captureException(error, { tags: { action: 'rejectMember' } });
-    return { ok: false, error: '거절에 실패했습니다.' };
+    return { ok: false, error: '거절에 실패했어요.' };
   }
   if (!data || data.length === 0) {
-    return { ok: false, error: '권한이 없거나 이미 처리된 신청입니다.' };
+    return { ok: false, error: '권한이 없거나 이미 처리된 신청이에요.' };
   }
   refreshMembership();
   return { ok: true };
@@ -75,7 +75,7 @@ export async function leaveMembership(): Promise<
   const supabase = await getSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
-    return { ok: false, error: '로그인이 필요합니다.' };
+    return { ok: false, error: '로그인이 필요해요.' };
   }
 
   // Guard: admins must transfer or delete first.
@@ -88,7 +88,7 @@ export async function leaveMembership(): Promise<
   if (row?.role === 'admin') {
     return {
       ok: false,
-      error: '관리자는 탈퇴할 수 없어요. 다른 멤버에게 관리자 권한을 이양해주세요.',
+      error: '관리자는 탈퇴할 수 없어요. 다른 멤버에게 관리자 권한을 이양해 주세요.',
     };
   }
 
@@ -117,15 +117,15 @@ export async function rotateInvite(): Promise<
     console.error('[rotateInvite]', error);
     Sentry.captureException(error, { tags: { action: 'rotateInvite' } });
     if (error.message?.includes('Not authenticated')) {
-      return { ok: false, error: '로그인이 필요합니다.' };
+      return { ok: false, error: '로그인이 필요해요.' };
     }
     if (error.message?.includes('Not admin')) {
       return { ok: false, error: '모임 관리자만 초대링크를 발급할 수 있어요.' };
     }
-    return { ok: false, error: '초대링크 발급에 실패했습니다.' };
+    return { ok: false, error: '초대링크 발급에 실패했어요.' };
   }
   if (!data) {
-    return { ok: false, error: '초대링크 발급에 실패했습니다.' };
+    return { ok: false, error: '초대링크 발급에 실패했어요.' };
   }
 
   revalidatePath('/more/info');
@@ -141,12 +141,12 @@ export async function revokeInvite(): Promise<{ ok: true } | { ok: false; error:
     console.error('[revokeInvite]', error);
     Sentry.captureException(error, { tags: { action: 'revokeInvite' } });
     if (error.message?.includes('Not authenticated')) {
-      return { ok: false, error: '로그인이 필요합니다.' };
+      return { ok: false, error: '로그인이 필요해요.' };
     }
     if (error.message?.includes('Not admin')) {
       return { ok: false, error: '모임 관리자만 초대링크를 폐기할 수 있어요.' };
     }
-    return { ok: false, error: '초대링크 폐기에 실패했습니다.' };
+    return { ok: false, error: '초대링크 폐기에 실패했어요.' };
   }
 
   revalidatePath('/more/info');
@@ -160,7 +160,7 @@ export async function updateClubSettings(input: {
   await requireAdmin();
   const parsed = clubSettingsSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? '입력값이 올바르지 않습니다.' };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.' };
   }
 
   const supabase = await getSupabaseServer();
@@ -176,7 +176,7 @@ export async function updateClubSettings(input: {
   if (error) {
     console.error('[updateClubSettings]', error);
     Sentry.captureException(error, { tags: { action: 'updateClubSettings' } });
-    return { ok: false, error: '모임 정보를 저장하지 못했습니다.' };
+    return { ok: false, error: '모임 정보를 저장하지 못했어요.' };
   }
   if (!data || data.length === 0) {
     return { ok: false, error: '모임 관리자만 정보를 수정할 수 있어요.' };
@@ -190,7 +190,7 @@ export async function applyForMembership(token: string): Promise<
   { ok: true; clubName: string } | { ok: false; error: string }
 > {
   if (typeof token !== 'string' || !token.trim()) {
-    return { ok: false, error: '관리자에게 초대 링크를 요청해주세요.' };
+    return { ok: false, error: '관리자에게 초대 링크를 요청해 주세요.' };
   }
 
   const supabase = await getSupabaseServer();
@@ -200,18 +200,18 @@ export async function applyForMembership(token: string): Promise<
     console.error('[applyForMembership]', error);
     Sentry.captureException(error, { tags: { action: 'applyForMembership' } });
     if (error.message?.includes('Not authenticated')) {
-      return { ok: false, error: '로그인이 필요합니다.' };
+      return { ok: false, error: '로그인이 필요해요.' };
     }
     if (error.message?.includes('Invalid invite')) {
-      return { ok: false, error: '잘못된 초대 링크입니다. 관리자에게 새 링크를 요청해주세요.' };
+      return { ok: false, error: '유효하지 않은 초대 링크예요. 관리자에게 새 링크를 요청해 주세요.' };
     }
     if (error.message?.includes('Invite revoked')) {
-      return { ok: false, error: '취소된 초대 링크입니다. 관리자에게 새 링크를 요청해주세요.' };
+      return { ok: false, error: '취소된 초대 링크예요. 관리자에게 새 링크를 요청해 주세요.' };
     }
-    return { ok: false, error: '가입 신청에 실패했습니다.' };
+    return { ok: false, error: '가입 신청에 실패했어요.' };
   }
   if (!data) {
-    return { ok: false, error: '가입 신청에 실패했습니다.' };
+    return { ok: false, error: '가입 신청에 실패했어요.' };
   }
 
   const result = data as {

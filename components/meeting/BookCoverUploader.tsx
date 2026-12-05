@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
-import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
+import { SeasonalBookIcon } from '@/components/theme/SeasonalIcon';
 
 export function BookCoverUploader({
   value,
@@ -18,7 +18,7 @@ export function BookCoverUploader({
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return toast.error('5MB 이하만 가능합니다');
+    if (file.size > 5 * 1024 * 1024) return toast.error('5MB 이하의 파일을 선택해 주세요.');
 
     setUploading(true);
     const ext = file.name.split('.').pop();
@@ -39,7 +39,7 @@ export function BookCoverUploader({
         {value ? (
           <img src={value} alt="책 표지" className="w-full h-full object-cover" />
         ) : (
-          <span className="text-2xl text-muted-foreground"><SeasonalIcon iconRole="book">📚</SeasonalIcon></span>
+          <span className="text-2xl text-muted-foreground"><SeasonalBookIcon /></span>
         )}
       </div>
       <div className="flex gap-2 items-center">

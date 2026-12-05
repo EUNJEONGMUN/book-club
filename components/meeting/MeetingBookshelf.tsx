@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { SeasonalDecoration } from '@/components/theme/SeasonalDecoration';
 import { MeetingBackLink } from '@/components/meeting/MeetingBackLink';
-import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
+import { SeasonalBookIcon } from '@/components/theme/SeasonalIcon';
 import { bookshelfSearch } from '@/lib/meeting-navigation';
 import { getKoreanMeetingDateTime } from '@/lib/meeting-time';
 import type { Meeting } from '@/lib/types';
@@ -47,12 +47,12 @@ export function MeetingBookshelf({ year, meetings }: { year: number; meetings: M
                 {book.book_cover_url ? (
                   <img src={book.book_cover_url} alt="" />
                 ) : (
-                  <span aria-hidden="true" className="text-2xl"><SeasonalIcon iconRole="book">📚</SeasonalIcon></span>
+                  <span aria-hidden="true" className="text-2xl"><SeasonalBookIcon /></span>
                 )}
               </Link>
             ) : (
               <div data-part="cover" className={styles.cover}>
-                <span className="sr-only">아직 읽은 책 기록이 없습니다.</span>
+                <span className="sr-only">아직 읽은 책 기록이 없어요.</span>
               </div>
             )}
             <h2 data-part="month-name" className={styles.monthName} lang="en">{monthNames[index]}</h2>

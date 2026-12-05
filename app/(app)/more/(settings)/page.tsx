@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ChevronRight, Palette, Settings, Users } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import { LogoutButton } from './logout-button';
+import { LogoutButton } from '../logout-button';
 import { requireMember } from '@/lib/auth/membership';
 import { getClubSettings } from '@/lib/queries/club';
 import { getPendingApplicants, getCurrentProfile } from '@/lib/queries/members';

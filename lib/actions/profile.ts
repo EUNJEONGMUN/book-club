@@ -10,7 +10,7 @@ export async function createProfile(displayName: string) {
 
   const supabase = await getSupabaseServer();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return { ok: false as const, error: '로그인이 필요합니다' };
+  if (authError || !user) return { ok: false as const, error: '로그인이 필요해요.' };
 
   const { error } = await supabase
     .from('profiles')
@@ -28,7 +28,7 @@ export async function updateProfile(input: unknown) {
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0].message };
   const supabase = await getSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false as const, error: '로그인이 필요합니다' };
+  if (!user) return { ok: false as const, error: '로그인이 필요해요.' };
   const { display_name, avatarId } = parsed.data;
   const avatarUrl = avatarId
     ? supabase.storage.from('avatars').getPublicUrl(`${user.id}/${avatarId}`).data.publicUrl

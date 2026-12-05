@@ -34,13 +34,13 @@ export function SignupForm({ next }: { next: string }) {
     });
     if (error || !data.user) {
       setLoading(false);
-      return toast.error(error?.message ?? '가입 실패');
+      return toast.error(error?.message ?? '가입하지 못했어요.');
     }
 
     // 이메일 인증이 필요한 경우 session이 null — 인증 후 /signup에서 이름 입력
     if (!data.session) {
       setLoading(false);
-      toast.success('확인 메일을 보냈어요. 이메일 인증을 완료해주세요.');
+      toast.success('확인 메일을 보냈어요. 이메일 인증을 완료해 주세요.');
       router.push(loginPath);
       return;
     }
@@ -48,12 +48,12 @@ export function SignupForm({ next }: { next: string }) {
     const profile = await createProfile(parsed.data.display_name);
     setLoading(false);
     if (!profile.ok) {
-      toast.error('계정은 생성됐어요. 로그인 후 이름 등록을 완료해주세요.');
+      toast.error('계정은 생성됐어요. 로그인 후 이름 등록을 완료해 주세요.');
       router.push(loginPath);
       return;
     }
 
-    toast.success('가입 완료!');
+    toast.success('가입했어요.');
     router.push(next);
     router.refresh();
   }

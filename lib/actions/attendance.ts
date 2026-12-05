@@ -23,14 +23,14 @@ export async function setAttendanceFor(
 
   const supabase = await getSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: '로그인이 필요합니다' };
+  if (!user) return { ok: false, error: '로그인이 필요해요.' };
 
   const { data: meeting } = await supabase
     .from('meetings')
     .select('scheduled_at, created_by')
     .eq('id', meetingId)
     .maybeSingle();
-  if (!meeting) return { ok: false, error: '모임을 찾을 수 없습니다.' };
+  if (!meeting) return { ok: false, error: '모임을 찾을 수 없어요.' };
 
   const isCreator = meeting.created_by === user.id;
   const isPast = new Date(meeting.scheduled_at) <= new Date();
@@ -82,7 +82,7 @@ export async function setAttendanceFor(
 export async function setAttendance(meetingId: string, status: AttendanceStatus): Promise<ActionResult> {
   const supabase = await getSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: '로그인이 필요합니다' };
+  if (!user) return { ok: false, error: '로그인이 필요해요.' };
   return setAttendanceFor(meetingId, user.id, status);
 }
 
@@ -95,14 +95,14 @@ export async function deleteAttendance(
 ): Promise<ActionResult> {
   const supabase = await getSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: '로그인이 필요합니다' };
+  if (!user) return { ok: false, error: '로그인이 필요해요.' };
 
   const { data: meeting } = await supabase
     .from('meetings')
     .select('created_by')
     .eq('id', meetingId)
     .maybeSingle();
-  if (!meeting) return { ok: false, error: '모임을 찾을 수 없습니다.' };
+  if (!meeting) return { ok: false, error: '모임을 찾을 수 없어요.' };
 
   const isCreator = meeting.created_by === user.id;
   if (!isCreator) {
@@ -125,7 +125,7 @@ export async function deleteAttendance(
 
   if (error) return { ok: false, error: error.message };
   if (!data || data.length === 0) {
-    return { ok: false, error: '권한이 없거나 이미 처리된 기록입니다.' };
+    return { ok: false, error: '권한이 없거나 이미 처리된 기록이에요.' };
   }
   await revalidateMeetingPaths(meetingId);
   return { ok: true };

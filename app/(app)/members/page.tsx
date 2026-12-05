@@ -34,7 +34,7 @@ export default async function MembersPage() {
       <p className="text-sm text-muted-foreground">멤버 {members.length}명</p>
       {members.length === 0 ? (
         <p className="text-sm text-muted-foreground py-8 text-center">
-          멤버를 볼 수 있는 권한이 없거나 활성 멤버가 없습니다.
+          멤버를 볼 권한이 없거나 표시할 멤버가 없어요.
         </p>
       ) : (
         <Card className="overflow-hidden">

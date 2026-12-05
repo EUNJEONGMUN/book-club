@@ -1,16 +1,14 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 
-const { rotateInvite, revokeInvite, confirmSpy } = vi.hoisted(() => ({
+const { rotateInvite, revokeInvite } = vi.hoisted(() => ({
   rotateInvite: vi.fn(),
   revokeInvite: vi.fn(),
-  confirmSpy: vi.fn(() => true),
 }));
 vi.mock('@/lib/actions/club', () => ({ rotateInvite, revokeInvite }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-vi.stubGlobal('confirm', confirmSpy);
 
 import { InviteLinkPanel } from '@/components/settings/InviteLinkPanel';
 
@@ -24,8 +22,9 @@ it('만들기 버튼을 눌러 서버가 발급한 토큰의 링크를 보여준
   expect(screen.getByRole('button', { name: '폐기' })).toBeVisible();
 });
 
-it('폐기 버튼을 누르면 서버에 폐기 요청을 보내고 만들기 UI로 돌아간다', async () => {
-  revokeInvite.mockResolvedValue({ ok: true });
+it('폐기를 취소하면 요청하지 않고 확인을 연달아 눌러도 한 번만 요청한다', async () => {
+  let finishRevoke!: (result: { ok: true }) => void;
+  revokeInvite.mockReturnValue(new Promise((resolve) => { finishRevoke = resolve; }));
   const initialInvite = {
     id: 'invite-id',
     token: 'existing-token',
@@ -35,9 +34,24 @@ it('폐기 버튼을 누르면 서버에 폐기 요청을 보내고 만들기 UI
   };
   render(<InviteLinkPanel initialInvite={initialInvite} />);
 
-  fireEvent.click(screen.getByRole('button', { name: '폐기' }));
+  const openDialog = async () => {
+    fireEvent.click(screen.getByRole('button', { name: '폐기' }));
+    return within(await screen.findByRole('dialog', { name: '초대링크를 폐기할까요?' }));
+  };
+  const initialDialog = await openDialog();
+  fireEvent.click(initialDialog.getByRole('button', { name: '취소' }));
+  expect(revokeInvite).not.toHaveBeenCalled();
 
-  await waitFor(() => expect(revokeInvite).toHaveBeenCalled());
+  const dialog = await openDialog();
+  const confirmButton = dialog.getByRole('button', { name: '폐기' });
+  act(() => {
+    fireEvent.click(confirmButton);
+    fireEvent.click(confirmButton);
+  });
+  expect(revokeInvite).toHaveBeenCalledTimes(1);
+  expect(dialog.getByRole('button', { name: '취소' })).toBeDisabled();
+
+  await act(async () => finishRevoke({ ok: true }));
   expect(await screen.findByRole('button', { name: '초대링크 만들기' })).toBeVisible();
 });
 

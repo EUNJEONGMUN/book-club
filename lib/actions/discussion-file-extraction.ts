@@ -26,13 +26,13 @@ export async function extractQuestionsFromPdf(meetingId: string, expectedUrl: st
   if (expectedUrl !== registeredUrl) return { ok: false, error: FILE_CHANGED };
   const path = publicUrlToPath(registeredUrl, meetingId);
   if (!path || !/\.pdf$/i.test(path)) {
-    return { ok: false, error: '잘못된 파일 경로입니다.' };
+    return { ok: false, error: '올바르지 않은 파일 경로예요.' };
   }
   const encodedPath = path.split('/').map(encodeURIComponent).join('/');
   const pdfUrl = new URL(DISCUSSION_FILE_PUBLIC_PATH + encodedPath, process.env.NEXT_PUBLIC_SUPABASE_URL);
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return { ok: false, error: 'Gemini API 키가 설정되지 않았습니다.' };
+  if (!apiKey) return { ok: false, error: '발제문 추출을 사용할 수 없어요. 관리자에게 문의해 주세요.' };
 
   try {
     const controller = new AbortController();
@@ -41,14 +41,14 @@ export async function extractQuestionsFromPdf(meetingId: string, expectedUrl: st
     let pdfBase64: string;
     try {
       const head = await fetch(pdfUrl, { ...fetchOptions, method: 'HEAD' });
-      if (!head.ok) return { ok: false, error: 'PDF를 가져오지 못했습니다.' };
+      if (!head.ok) return { ok: false, error: 'PDF를 가져오지 못했어요.' };
       const contentLength = Number(head.headers.get('content-length') ?? '0');
       if (contentLength > MAX_DISCUSSION_FILE_BYTES) {
         return { ok: false, error: 'PDF가 너무 큽니다 (20MB 초과).' };
       }
 
       const res = await fetch(pdfUrl, fetchOptions);
-      if (!res.ok) return { ok: false, error: 'PDF를 가져오지 못했습니다.' };
+      if (!res.ok) return { ok: false, error: 'PDF를 가져오지 못했어요.' };
       const buf = await res.arrayBuffer();
       if (buf.byteLength > MAX_DISCUSSION_FILE_BYTES) {
         return { ok: false, error: 'PDF가 너무 큽니다 (20MB 초과).' };
@@ -183,13 +183,13 @@ PDF에 나온 순서대로 questions 배열에 담아주세요. 각 항목 안�
     });
 
     const text = response.text;
-    if (!text) return { ok: false, error: 'AI 응답이 비어있습니다.' };
+    if (!text) return { ok: false, error: 'AI 응답이 비어 있어요.' };
 
     let parsed: { questions?: string[] };
     try {
       parsed = JSON.parse(text);
     } catch {
-      return { ok: false, error: 'AI 응답을 해석하지 못했습니다.' };
+      return { ok: false, error: 'AI 응답을 해석하지 못했어요.' };
     }
     const questions = (Array.isArray(parsed.questions) ? parsed.questions : [])
       .filter((q): q is string => typeof q === 'string')
@@ -197,19 +197,19 @@ PDF에 나온 순서대로 questions 배열에 담아주세요. 각 항목 안�
       .filter((q) => q.length > 0);
 
     if (questions.length === 0) {
-      return { ok: false, error: '번호가 매겨진 질문을 찾지 못했습니다.' };
+      return { ok: false, error: '번호가 매겨진 질문을 찾지 못했어요.' };
     }
     return { ok: true, questions };
   } catch (e) {
     console.error('[extractQuestionsFromPdf]', e);
     Sentry.captureException(e, { tags: { action: 'extractQuestionsFromPdf' } });
     if (e instanceof Error && e.name === 'AbortError') {
-      return { ok: false, error: 'PDF 분석이 시간 초과되었습니다.' };
+      return { ok: false, error: 'PDF 분석 시간이 초과됐어요.' };
     }
     // Gemini returns 503 UNAVAILABLE when the model is overloaded; tell the user it's transient.
     if (e instanceof Error && e.message.includes('"code":503')) {
-      return { ok: false, error: 'AI 서비스가 잠시 과부하 상태입니다. 1~2분 후 다시 시도해주세요.' };
+      return { ok: false, error: 'AI 서비스에 요청이 몰리고 있어요. 1~2분 후 다시 시도해 주세요.' };
     }
-    return { ok: false, error: '발제문 추출에 실패했습니다.' };
+    return { ok: false, error: '발제문 추출에 실패했어요.' };
   }
 }

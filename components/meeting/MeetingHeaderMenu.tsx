@@ -1,24 +1,18 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { deleteMeeting } from '@/lib/actions/meetings';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 
 export function MeetingHeaderMenu({
   meetingId,
@@ -35,24 +29,20 @@ export function MeetingHeaderMenu({
 }) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   async function handleDelete() {
-    if (deleting) return;
-    setDeleting(true);
     try {
       const result = await deleteMeeting(meetingId, bookshelfYear);
       if (result && !result.ok) {
         toast.error(result.error);
-        setDeleting(false);
+        return false;
       }
-      // success path throws NEXT_REDIRECT — keep button disabled until unmount
+      return true;
     } catch (err) {
-      // NEXT_REDIRECT is rethrown so server-side navigation happens; for other errors:
-      setDeleting(false);
-      if (err instanceof Error && !err.message.includes('NEXT_REDIRECT')) {
-        toast.error('삭제에 실패했습니다');
-      }
+      if (err instanceof Error && err.message === 'NEXT_REDIRECT') return true;
+      toast.error('삭제에 실패했어요.');
+      return false;
     }
   }
 
@@ -62,9 +52,10 @@ export function MeetingHeaderMenu({
         <DropdownMenuTrigger
           render={
             <Button
+              ref={menuButton}
               variant="ghost"
               size="icon"
-              className="shrink-0 text-muted-foreground hover:text-foreground"
+              className="size-11 shrink-0 text-muted-foreground hover:text-foreground"
               aria-label="모임 메뉴"
             />
           }
@@ -90,29 +81,16 @@ export function MeetingHeaderMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={confirmOpen} onOpenChange={(o) => !deleting && setConfirmOpen(o)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>모임을 삭제하시겠어요?</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">관련된 참석 정보와 발제문이 모두 삭제됩니다.</p>
-          <DialogFooter>
-            <Button variant="outline" disabled={deleting} onClick={() => setConfirmOpen(false)}>
-              취소
-            </Button>
-            <Button variant="destructive" disabled={deleting} onClick={handleDelete}>
-              {deleting ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-                  삭제 중...
-                </>
-              ) : (
-                '삭제'
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="모임을 삭제하시겠어요?"
+        description="관련 참석 정보와 발제문도 함께 삭제돼요."
+        confirmLabel="삭제"
+        pendingLabel="삭제 중..."
+        finalFocus={menuButton}
+        onConfirm={handleDelete}
+      />
     </>
   );
 }

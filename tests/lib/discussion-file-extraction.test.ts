@@ -75,7 +75,7 @@ describe('PDF 추출 파일 경로', () => {
     getMeeting.mockResolvedValue({ data: { created_by: 'host', discussion_file_url: url } });
 
     await expect(extractQuestionsFromPdf(meetingId, url))
-      .resolves.toEqual({ ok: false, error: '잘못된 파일 경로입니다.' });
+      .resolves.toEqual({ ok: false, error: '올바르지 않은 파일 경로예요.' });
     expect(fetchFile).not.toHaveBeenCalled();
     expect(generateContent).not.toHaveBeenCalled();
   });

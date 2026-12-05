@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { Pencil, Check, X, Plus, ChevronDown } from 'lucide-react';
 import { setAttendanceFor, deleteAttendance } from '@/lib/actions/attendance';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { MeetingSectionTitle } from './MeetingSectionTitle';
 import type { Attendance, AttendanceStatus, Profile } from '@/lib/types';
 
 type AttendanceWithProfile = Attendance & { profile: Profile };
@@ -25,6 +27,7 @@ export function AttendanceSummary({
   attendances,
   eligibleMembers = [],
   canEdit = false,
+  inDetail = false,
 }: {
   meetingId: string;
   attendances: AttendanceWithProfile[];
@@ -32,21 +35,22 @@ export function AttendanceSummary({
   eligibleMembers?: MemberOption[];
   /** true면 "수정" 버튼 노출. 호스트/admin이 지난 모임 정정용. */
   canEdit?: boolean;
+  inDetail?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium">참석 현황</p>
+        {inDetail ? <MeetingSectionTitle>참석 현황</MeetingSectionTitle> : <p className="text-sm font-medium">참석 현황</p>}
         {canEdit && (
           editing ? (
-            <Button variant="outline" size="sm" onClick={() => setEditing(false)} className="h-7 gap-1 text-xs">
+            <Button variant="outline" size="sm" onClick={() => setEditing(false)} className="h-7 gap-1 rounded-lg text-xs">
               <Check className="w-3.5 h-3.5" />
               완료
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" onClick={() => setEditing(true)} className="h-7 gap-1 text-xs text-muted-foreground">
+            <Button variant="ghost" size="sm" onClick={() => setEditing(true)} className="h-7 gap-1 rounded-lg text-xs text-muted-foreground">
               <Pencil className="w-3.5 h-3.5" />
               수정
             </Button>
@@ -66,30 +70,31 @@ export function AttendanceSummary({
       ) : (
         // 보기 모드 — prop 직접 사용. AttendanceToggle 같은 외부 변경 후
         // router.refresh()로 prop 갱신되면 자동 반영.
-        <ViewGrid items={attendances} />
+        <ViewGrid items={attendances} inDetail={inDetail} />
       )}
     </div>
   );
 }
 
-function ViewGrid({ items }: { items: AttendanceWithProfile[] }) {
+function ViewGrid({ items, inDetail }: { items: AttendanceWithProfile[]; inDetail: boolean }) {
   const grouped = (status: AttendanceStatus) => items.filter((a) => a.status === status);
+  const radius = inDetail ? 'rounded-xl' : 'rounded-lg';
   return (
     <div className="grid grid-cols-3 gap-2 items-start">
       {VIEW_STATUSES.map((s) => {
         const members = grouped(s.value);
         return (
-          <div key={s.value} className={`${s.bg} rounded-lg p-3 space-y-2`}>
+          <div key={s.value} className={`${s.bg} ${radius} p-3 space-y-2`}>
             <div className="text-center">
               <p className={`text-xs font-medium ${s.text}`}>{s.label}</p>
               <p className={`text-2xl font-bold ${s.countColor}`}>{members.length}</p>
             </div>
             {members.length > 0 && (
               <details className={`group text-xs border-t pt-2 ${s.divider}`}>
-                <summary className={`cursor-pointer list-none text-center select-none ${s.summaryColor}`}>
-                  <span className="group-open:hidden">▶ </span>
-                  <span className="hidden group-open:inline">▼ </span>
-                  명단 보기
+                <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-center gap-1 text-center select-none ${s.summaryColor}`}>
+                  <span aria-hidden="true" className="group-open:hidden">▶</span>
+                  <span aria-hidden="true" className="hidden group-open:inline">▼</span>
+                  <span>명단 보기</span>
                 </summary>
                 <ul className="mt-2 space-y-1">
                   {members.map((a) => (
@@ -125,18 +130,22 @@ function EditPanel({
 
   const [pending, startTransition] = useTransition();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<AttendanceWithProfile | null>(null);
 
-  function handleDelete(userId: string) {
-    if (!confirm('이 참석 기록을 지울까요?')) return;
+  async function handleDelete() {
+    if (!deleteTarget || pending) return false;
+    const userId = deleteTarget.user_id;
     const prev = items;
     setItems((cur) => cur.filter((a) => a.user_id !== userId));
-    startTransition(async () => {
+    try {
       const r = await deleteAttendance(meetingId, userId);
-      if (!r.ok) {
-        setItems(prev);
-        toast.error(r.error);
-      }
-    });
+      if (r.ok) return true;
+      toast.error(r.error);
+    } catch {
+      toast.error('참석 기록 삭제 결과를 확인하지 못했어요.');
+    }
+    setItems(prev);
+    return false;
   }
 
   function handleAdd(userId: string, displayName: string, status: AttendanceStatus) {
@@ -169,7 +178,7 @@ function EditPanel({
           text="text-info-foreground"
           countColor="text-info-foreground"
           divider="border-info-border"
-          onDelete={handleDelete}
+          onDelete={setDeleteTarget}
           pending={pending}
         />
         <EditColumn
@@ -179,12 +188,12 @@ function EditPanel({
           text="text-danger-foreground"
           countColor="text-danger-foreground"
           divider="border-danger-border"
-          onDelete={handleDelete}
+          onDelete={setDeleteTarget}
           pending={pending}
         />
       </div>
 
-      <div className="border border-border rounded-lg p-3 bg-muted/50 space-y-2">
+      <div className="border border-border rounded-xl p-3 bg-muted/50 space-y-2">
         <button
           type="button"
           onClick={() => setPickerOpen((v) => !v)}
@@ -209,7 +218,7 @@ function EditPanel({
                     type="button"
                     disabled={pending}
                     onClick={() => handleAdd(m.user_id, m.display_name, 'attending')}
-                    className="text-xs px-2 py-1 rounded bg-info text-info-foreground hover:bg-info-border transition-colors disabled:opacity-50"
+                    className="text-xs px-2 py-1 rounded-lg bg-info text-info-foreground hover:bg-info-border transition-colors disabled:opacity-50"
                   >
                     참석으로
                   </button>
@@ -217,7 +226,7 @@ function EditPanel({
                     type="button"
                     disabled={pending}
                     onClick={() => handleAdd(m.user_id, m.display_name, 'not_attending')}
-                    className="text-xs px-2 py-1 rounded bg-danger text-danger-foreground hover:bg-danger-border transition-colors disabled:opacity-50"
+                    className="text-xs px-2 py-1 rounded-lg bg-danger text-danger-foreground hover:bg-danger-border transition-colors disabled:opacity-50"
                   >
                     불참으로
                   </button>
@@ -227,6 +236,15 @@ function EditPanel({
           )
         )}
       </div>
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        title="이 참석 기록을 지울까요?"
+        description={deleteTarget ? `${deleteTarget.profile.display_name}님의 참석 기록을 삭제해요.` : undefined}
+        confirmLabel="삭제"
+        pendingLabel="삭제 중..."
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }
@@ -247,11 +265,11 @@ function EditColumn({
   text: string;
   countColor: string;
   divider: string;
-  onDelete: (userId: string) => void;
+  onDelete: (attendance: AttendanceWithProfile) => void;
   pending: boolean;
 }) {
   return (
-    <div className={`${bg} rounded-lg p-3 space-y-2`}>
+    <div className={`${bg} rounded-xl p-3 space-y-2`}>
       <div className="text-center">
         <p className={`text-xs font-medium ${text}`}>{label}</p>
         <p className={`text-2xl font-bold ${countColor}`}>{members.length}</p>
@@ -264,8 +282,8 @@ function EditColumn({
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => onDelete(a.user_id)}
-                className="shrink-0 w-5 h-5 rounded hover:bg-card/60 transition-colors disabled:opacity-50 flex items-center justify-center"
+                onClick={() => onDelete(a)}
+                className="inline-grid size-11 shrink-0 place-items-center rounded-lg hover:bg-card/60 transition-colors disabled:opacity-50"
                 title="삭제"
               >
                 <X className="w-3 h-3" />

@@ -255,16 +255,18 @@ test('멤버·설정·프로필을 조회하며 전체 삭제 기능은 제공�
   }
 });
 
-test('예전 부글부글 주소는 기존 ID의 새 상세 화면으로 연결한다', async ({ page }) => {
-  await page.goto('/clubs/10000000-0000-0000-0000-000000000001/meetings/20000000-0000-0000-0000-000000000002');
-  await expect(page).toHaveURL('/meetings/20000000-0000-0000-0000-000000000002');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+test('제거된 부글부글 모임 주소는 404를 반환한다', async ({ page }) => {
+  const legacyPath = '/clubs/10000000-0000-0000-0000-000000000001/meetings/20000000-0000-0000-0000-000000000002';
+  const response = await page.goto(legacyPath);
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveURL(legacyPath);
+  await expect(page.getByText('찾으시는 페이지가 없어요.', { exact: true })).toBeVisible();
 });
 
 test('테마를 즉시 적용하고 새로고침 뒤에도 선택을 복원한다', async ({ page }) => {
   test.slow();
   const nav = page.getByRole('navigation');
-  const homeDecoration = page.locator('[data-decoration-role="home"]');
+  const homeDecoration = page.getByRole('main').locator('[data-decoration-role="home"]');
   await expect(homeDecoration).toBeHidden();
   await nav.getByRole('link', { name: '설정', exact: true }).click();
   await page.getByRole('link', { name: '테마 변경' }).click();
@@ -288,6 +290,7 @@ test('테마를 즉시 적용하고 새로고침 뒤에도 선택을 복원한�
         return [x, y, width, height];
       }));
   }
+  const defaultNarrowNav = await navLayout(320);
   const defaultMobileNav = await navLayout(390);
   const defaultDesktopNav = await navLayout(900);
 
@@ -295,7 +298,12 @@ test('테마를 즉시 적용하고 새로고침 뒤에도 선택을 복원한�
   await defaultTheme.press('ArrowRight');
   await expect(christmas).toBeChecked();
   expect(await navLayout(900)).toEqual(defaultDesktopNav);
+  expect(await navLayout(320)).toEqual(defaultNarrowNav);
   expect(await navLayout(390)).toEqual(defaultMobileNav);
+  const selectedNavIcon = nav.locator('a[aria-current="page"] [data-part="nav-icon"]');
+  await expect(selectedNavIcon).toHaveCSS('outline-width', '2px');
+  await expect(selectedNavIcon).toHaveCSS('outline-offset', '-4px');
+  await expect(selectedNavIcon).toHaveCSS('outline-color', 'rgb(255, 250, 242)');
   await expect(header).toHaveCSS('background-color', 'rgb(248, 240, 227)');
   await expect(body).toHaveCSS('background-color', 'rgb(234, 224, 211)');
   await expect(body).toHaveCSS('background-image', /radial-gradient/);

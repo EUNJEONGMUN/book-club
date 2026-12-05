@@ -79,7 +79,7 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
   async function handleSubmit(data: MeetingFormInput) {
     const result = await onSubmit(data);
     if (!result.ok) return toast.error(result.error);
-    toast.success('저장되었습니다');
+    toast.success('저장했어요.');
     if (redirectOnSuccess && result.data?.id) {
       router.push(redirectOnSuccess(result.data.id));
     } else {
@@ -181,7 +181,7 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
             name="schedule-date"
             label="날짜"
             error={scheduledTime && form.formState.errors.scheduled_at
-              ? (scheduledDate ? form.formState.errors.scheduled_at.message : '날짜를 선택해주세요')
+              ? (scheduledDate ? form.formState.errors.scheduled_at.message : '날짜를 선택해 주세요')
               : undefined}
           >
             {(field) => (
@@ -202,7 +202,7 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
           <MeetingField
             name="schedule-time"
             label="시간"
-            error={form.formState.isSubmitted && !scheduledTime ? '시간을 선택해주세요' : undefined}
+            error={form.formState.isSubmitted && !scheduledTime ? '시간을 선택해 주세요' : undefined}
           >
             {(field) => (
               <Select

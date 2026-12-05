@@ -13,8 +13,8 @@ import { assertDiscussionFileEditor, FILE_CHANGED, publicUrlToPath } from './_di
 import { cleanupDetachedFile, cleanupIfMeetingDeleted } from './_discussion-file-cleanup';
 import { revalidateMeetingPaths } from './_revalidate-meeting';
 
-const UPDATE_UNCONFIRMED = '파일 변경 결과를 확인하지 못했습니다. 페이지를 새로고침해 확인해주세요.';
-const UPLOAD_EXPIRED = '업로드 요청이 만료되었거나 올바르지 않습니다. 파일을 다시 선택해주세요.';
+const UPDATE_UNCONFIRMED = '파일 변경 결과를 확인하지 못했어요. 페이지를 새로고침해 확인해 주세요.';
+const UPLOAD_EXPIRED = '업로드 요청이 만료됐거나 올바르지 않아요. 파일을 다시 선택해 주세요.';
 const uploadMetadata = z.object({
   name: z.string().min(1).max(255),
   size: z.number().int().positive().max(MAX_DISCUSSION_FILE_BYTES, DISCUSSION_FILE_SIZE_ERROR),
@@ -93,7 +93,7 @@ export async function prepareDiscussionFileUpload(
   const metadata = uploadMetadata.safeParse(file);
   if (!metadata.success) {
     const tooLarge = metadata.error.issues.some((issue) => issue.message === DISCUSSION_FILE_SIZE_ERROR);
-    return { ok: false as const, error: tooLarge ? DISCUSSION_FILE_SIZE_ERROR : '파일 이름, 크기 또는 형식을 확인해주세요.' };
+    return { ok: false as const, error: tooLarge ? DISCUSSION_FILE_SIZE_ERROR : '파일 이름, 크기 또는 형식을 확인해 주세요.' };
   }
 
   const safeName = metadata.data.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -150,10 +150,10 @@ export async function finishDiscussionFileUpload(meetingId: string, ticket: stri
   const { data: file, error: fileError } = await bucket.info(path);
   if (fileError) {
     if (await cleanupIfMeetingDeleted(meetingId, path)) return { ok: false as const, error: FILE_CHANGED };
-    return { ok: false as const, error: '업로드된 파일을 확인하지 못했습니다. 다시 시도해주세요.' };
+    return { ok: false as const, error: '업로드된 파일을 확인하지 못했어요. 다시 시도해 주세요.' };
   }
   if (file.size !== intent.size || file.contentType !== intent.type) {
-    return { ok: false as const, error: '업로드된 파일의 크기 또는 형식이 일치하지 않습니다.' };
+    return { ok: false as const, error: '업로드된 파일의 크기 또는 형식이 일치하지 않아요.' };
   }
 
   const { data: updated, error, status } = await updateDiscussionFile(auth, meetingId, publicUrl, name);

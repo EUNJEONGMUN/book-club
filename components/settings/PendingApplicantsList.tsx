@@ -7,6 +7,7 @@ import { Check, X, Loader2, UserPlus } from 'lucide-react';
 import { approveMember, rejectMember } from '@/lib/actions/club';
 import { formatMeetingDateTime } from '@/lib/meeting-time';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { PendingApplicant } from '@/lib/queries/members';
 
 export function PendingApplicantsList({
@@ -17,6 +18,7 @@ export function PendingApplicantsList({
   const router = useRouter();
   const [applicants, setApplicants] = useState(initialApplicants);
   const [pending, setPending] = useState<Set<string>>(new Set());
+  const [rejectTarget, setRejectTarget] = useState<PendingApplicant | null>(null);
   const [, startTransition] = useTransition();
 
   function mark(userId: string, on: boolean) {
@@ -43,20 +45,26 @@ export function PendingApplicantsList({
     });
   }
 
-  function handleReject(userId: string) {
-    if (!confirm('가입 신청을 거절할까요?')) return;
+  async function handleReject() {
+    if (!rejectTarget) return false;
+    const userId = rejectTarget.user_id;
     mark(userId, true);
-    startTransition(async () => {
+    try {
       const result = await rejectMember(userId);
-      mark(userId, false);
       if (!result.ok) {
         toast.error(result.error);
-        return;
+        return false;
       }
       toast.success('가입 신청을 거절했어요.');
       setApplicants((prev) => prev.filter((a) => a.user_id !== userId));
       router.refresh();
-    });
+      return true;
+    } catch {
+      toast.error('가입 신청 거절 결과를 확인하지 못했어요.');
+      return false;
+    } finally {
+      mark(userId, false);
+    }
   }
 
   return (
@@ -92,7 +100,7 @@ export function PendingApplicantsList({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleReject(a.user_id)}
+                  onClick={() => setRejectTarget(a)}
                   disabled={isPending}
                   className="gap-1"
                 >
@@ -104,6 +112,14 @@ export function PendingApplicantsList({
           })}
         </ul>
       )}
+      <ConfirmDialog
+        open={rejectTarget !== null}
+        onOpenChange={(open) => { if (!open) setRejectTarget(null); }}
+        title="가입 신청을 거절할까요?"
+        description={rejectTarget ? `${rejectTarget.display_name}님의 가입 신청을 거절해요.` : undefined}
+        confirmLabel="거절"
+        onConfirm={handleReject}
+      />
     </section>
   );
 }

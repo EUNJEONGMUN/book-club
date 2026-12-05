@@ -24,7 +24,7 @@ vi.mock('@/components/settings/InfoReadOnly', () => ({ InfoReadOnly: () => <div>
 vi.mock('@/components/settings/InviteLinkPanel', () => ({ InviteLinkPanel: () => <div>초대링크</div> }));
 vi.mock('@/components/settings/DangerZoneSection', () => ({ DangerZoneSection: () => <div>모임 탈퇴</div> }));
 
-import SettingsPage from '@/app/(app)/more/page';
+import SettingsPage from '@/app/(app)/more/(settings)/page';
 import GroupSettingsPage from '@/app/(app)/more/info/page';
 
 describe('설정 화면 권한별 동선', () => {

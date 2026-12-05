@@ -184,8 +184,8 @@ html[data-theme="christmas"] {
 }
 
 [data-theme="christmas"] [data-slot="bottom-nav"] a[aria-current="page"] [data-part="nav-icon"] {
-  outline: 2px solid var(--christmas-wine);
-  outline-offset: 2px;
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 [data-theme="christmas"] [data-slot="bottom-nav"] a:focus-visible {

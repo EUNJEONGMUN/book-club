@@ -34,8 +34,8 @@ export function AvatarPicker({
     const selected = e.currentTarget.files?.[0];
     e.currentTarget.value = '';
     if (!selected) return;
-    if (!imageTypes.includes(selected.type)) return toast.error('JPG, PNG, WebP 이미지를 선택해주세요.');
-    if (selected.size > 5 * 1024 * 1024) return toast.error('5MB 이하만 가능합니다');
+    if (!imageTypes.includes(selected.type)) return toast.error('JPG, PNG, WebP 이미지를 선택해 주세요.');
+    if (selected.size > 5 * 1024 * 1024) return toast.error('5MB 이하의 파일을 선택해 주세요.');
     onSelect(selected);
   }
 

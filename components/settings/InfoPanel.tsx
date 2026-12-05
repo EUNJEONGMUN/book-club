@@ -61,7 +61,7 @@ export function InfoPanel({ club }: { club: ClubSettings }) {
             onChange={(e) => setDescription(e.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="모임 소개를 입력해주세요."
+            placeholder="모임 소개를 입력해 주세요."
             className="block w-full bg-muted/50 border border-border rounded-md px-3 py-2 text-sm focus:bg-card focus:outline-none focus:ring-2 focus:ring-ring"
           />
           <p className="text-xs text-muted-foreground text-right">{description.length}/500</p>

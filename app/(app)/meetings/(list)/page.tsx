@@ -46,7 +46,7 @@ export default async function MeetingsPage({
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-foreground">다가오는 모임</h2>
-        {upcoming.length === 0 && <p className="text-sm text-muted-foreground">예정된 모임이 없습니다.</p>}
+        {upcoming.length === 0 && <p className="text-sm text-muted-foreground">예정된 모임이 없어요.</p>}
         {upcoming.map((m) => <MeetingCard key={m.id} meeting={m} />)}
       </section>
 
@@ -65,7 +65,7 @@ export default async function MeetingsPage({
             모아보기
           </Link>
         </div>
-        {past.length === 0 && <p className="text-sm text-muted-foreground">{year}년 지난 모임이 없습니다.</p>}
+        {past.length === 0 && <p className="text-sm text-muted-foreground">{year}년에 끝난 모임이 없어요.</p>}
         {past.map((m) => <MeetingCard key={m.id} meeting={m} />)}
       </section>
     </div>
