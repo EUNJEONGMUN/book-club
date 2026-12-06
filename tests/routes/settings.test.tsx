@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({
   requireMember: vi.fn(),
@@ -37,13 +37,18 @@ describe('설정 화면 권한별 동선', () => {
     mocks.getActiveInvite.mockResolvedValue(null);
   });
 
-  it('관리자는 프로필, 그룹 설정과 실제 가입 신청자 수를 본다', async () => {
-    render(await SettingsPage());
+  it('관리자는 프로필과 그룹 설정을 먼저 보고 가입 신청자 수를 이어서 본다', async () => {
+    const applicants = Promise.withResolvers<Array<{ user_id: string }>>();
+    mocks.getPendingApplicants.mockReturnValue(applicants.promise);
+    const page = await SettingsPage();
+    await act(async () => { render(page); });
     expect(screen.getByRole('link', { name: '문은정 프로필 수정' })).toHaveAttribute('href', '/more/profile');
     expect(screen.getByRole('link', { name: '그룹 설정' })).toHaveAttribute('href', '/more/info');
-    expect(screen.getByRole('link', { name: '가입 신청자 (1명)' })).toHaveAttribute('href', '/more/applicants');
-    expect(screen.getByRole('link', { name: '가입 신청자 (1명)' }).nextElementSibling)
-      .toHaveAttribute('href', '/more/theme');
+    expect(screen.getByRole('link', { name: '가입 신청자 (불러오는 중)' })).toHaveAttribute('href', '/more/applicants');
+    await act(async () => applicants.resolve([{ user_id: 'pending-1' }]));
+    const applicantLink = screen.getByRole('link', { name: '가입 신청자 (1명)' });
+    expect(applicantLink).toHaveAttribute('href', '/more/applicants');
+    expect(applicantLink.nextElementSibling).toHaveAttribute('href', '/more/theme');
     expect(screen.queryByText('초대링크')).not.toBeInTheDocument();
     expect(mocks.getActiveInvite).not.toHaveBeenCalled();
   });

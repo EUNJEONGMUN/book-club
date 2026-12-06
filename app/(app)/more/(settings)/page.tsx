@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChevronRight, Palette, Settings, Users } from 'lucide-react';
 import { notFound } from 'next/navigation';
+import { Suspense, use } from 'react';
 import { LogoutButton } from '../logout-button';
 import { requireMember } from '@/lib/auth/membership';
 import { getClubSettings } from '@/lib/queries/club';
@@ -9,10 +10,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default async function SettingsPage() {
   const { role } = await requireMember();
-  const [club, profile, applicants] = await Promise.all([
+  const applicantCount = role === 'admin' ? getApplicantCount() : null;
+  const [club, profile] = await Promise.all([
     getClubSettings(),
     getCurrentProfile(),
-    role === 'admin' ? getPendingApplicants() : Promise.resolve([]),
   ]);
   if (!club) notFound();
 
@@ -52,10 +53,15 @@ export default async function SettingsPage() {
             <span className="flex-1">그룹 설정</span>
             <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
           </Link>
-          {role === 'admin' && (
+          {applicantCount && (
             <Link href="/more/applicants" className={`${rowClassName} border-t border-border`}>
               <Users aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              <span className="flex-1">가입 신청자 <span className="text-muted-foreground">({applicants.length}명)</span></span>
+              <span className="flex-1">
+                가입 신청자{' '}
+                <Suspense fallback={<span role="status" className="text-muted-foreground">(불러오는 중)</span>}>
+                  <ApplicantCount count={applicantCount} />
+                </Suspense>
+              </span>
               <ChevronRight aria-hidden="true" className="size-5 text-muted-foreground" />
             </Link>
           )}
@@ -70,4 +76,18 @@ export default async function SettingsPage() {
       <LogoutButton />
     </div>
   );
+}
+
+async function getApplicantCount() {
+  try {
+    return (await getPendingApplicants()).length;
+  } catch (error) {
+    console.error('Failed to load pending applicant count', error);
+    return null;
+  }
+}
+
+function ApplicantCount({ count }: { count: Promise<number | null> }) {
+  const result = use(count);
+  return <span className="text-muted-foreground">{result === null ? '(확인할 수 없어요)' : `(${result}명)`}</span>;
 }
