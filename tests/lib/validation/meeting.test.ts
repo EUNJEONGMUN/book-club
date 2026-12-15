@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getKoreanMeetingDateTime, getKoreanMeetingDayDifference, hasMeetingStarted } from '@/lib/meeting-time';
+import { getKoreanDayStart, getKoreanMeetingDateTime, getKoreanMeetingDayDifference, hasMeetingDayEnded, hasMeetingStarted } from '@/lib/meeting-time';
 import { meetingFormSchema } from '@/lib/validation/meeting';
 
 describe('한국 시간 기준 D-Day', () => {
@@ -12,6 +12,24 @@ describe('한국 시간 기준 D-Day', () => {
   ])('%s 일정과 기준 시각 %s의 날짜 차이는 %i일이다', (scheduledAt, now, expected) => {
     expect(getKoreanMeetingDayDifference(scheduledAt, new Date(now))).toBe(expected);
   });
+});
+
+describe('다가오는 모임 기준 시각', () => {
+  it.each([
+    ['2026-12-12T00:00:00+09:00', '2026-12-12T00:00:00+09:00'],
+    ['2026-12-12T08:59:00+09:00', '2026-12-12T00:00:00+09:00'],
+    ['2026-12-12T23:59:59+09:00', '2026-12-12T00:00:00+09:00'],
+    ['2026-12-13T00:00:00+09:00', '2026-12-13T00:00:00+09:00'],
+  ])('%s에는 한국 시간 당일 0시(%s)를 기준으로 한다', (now, expected) => {
+    expect(getKoreanDayStart(new Date(now)).getTime()).toBe(Date.parse(expected));
+  });
+});
+
+it('모임 시작 후에도 한국 시간 당일 자정 전까지는 모임 날짜가 끝나지 않는다', () => {
+  const scheduledAt = '2026-12-12T14:00:00+09:00';
+  expect(hasMeetingDayEnded(scheduledAt, new Date('2026-12-12T14:00:00+09:00'))).toBe(false);
+  expect(hasMeetingDayEnded(scheduledAt, new Date('2026-12-12T23:59:59+09:00'))).toBe(false);
+  expect(hasMeetingDayEnded(scheduledAt, new Date('2026-12-13T00:00:00+09:00'))).toBe(true);
 });
 
 describe('meetingFormSchema', () => {

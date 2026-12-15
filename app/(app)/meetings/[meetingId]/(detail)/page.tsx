@@ -6,7 +6,7 @@ import { getCurrentProfile, getActiveMembers } from '@/lib/queries/members';
 import { getMeetingDetailNavigation, type MeetingDetailSearchParams } from '@/lib/meeting-navigation';
 import { canEditMeeting } from '@/lib/meeting-permissions';
 import { getMeetingReviews } from '@/lib/queries/reviews';
-import { getKoreanMeetingDateTime, hasMeetingStarted } from '@/lib/meeting-time';
+import { getKoreanMeetingDateTime, hasMeetingDayEnded, hasMeetingStarted } from '@/lib/meeting-time';
 import { MeetingDetailHeader } from '@/components/meeting/MeetingDetailHeader';
 import { MeetingSectionTitle } from '@/components/meeting/MeetingSectionTitle';
 import { DiscussionQuestionList } from '@/components/meeting/DiscussionQuestionList';
@@ -30,8 +30,9 @@ export default async function MeetingDetailPage({ params, searchParams }: {
   const isAdmin = myRole === 'admin';
   const reviews = await getMeetingReviews(meeting.id);
   const isPastMeeting = hasMeetingStarted(meeting.scheduled_at);
-  const attendee = isPastMeeting ? null : me;
-  const listYear = isPastMeeting ? Number(getKoreanMeetingDateTime(meeting.scheduled_at).date.slice(0, 4)) : undefined;
+  const isMeetingDayEnded = hasMeetingDayEnded(meeting.scheduled_at);
+  const attendee = isMeetingDayEnded ? null : me;
+  const listYear = isMeetingDayEnded ? Number(getKoreanMeetingDateTime(meeting.scheduled_at).date.slice(0, 4)) : undefined;
   const { fromHome, bookshelfYear, search } = getMeetingDetailNavigation(navigation, listYear);
 
   const canEditAttendance = isPastMeeting && (isCreator || isAdmin);
@@ -55,6 +56,8 @@ export default async function MeetingDetailPage({ params, searchParams }: {
           meetingId={meeting.id}
           initialAttendances={meeting.attendances}
           viewerProfile={attendee}
+          eligibleMembers={eligibleMembers}
+          canEdit={canEditAttendance}
           inDetail
         />
       )}
