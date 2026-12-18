@@ -46,6 +46,7 @@ function checkAs(user: string | null, body: string, role = 'authenticated') {
 }
 const fails = (statement: string, state = 'insufficient_privilege') => `DO $$ DECLARE rejected boolean:=false; BEGIN BEGIN ${statement}; EXCEPTION WHEN ${state} THEN rejected:=true; END; IF NOT rejected THEN RAISE EXCEPTION 'Expected rejection'; END IF; END $$;`;
 const is = (condition: string) => `SELECT pg_temp.check_true(${condition});`;
+const reschedulePast = (at: string) => `RESET ROLE; UPDATE public.meetings SET scheduled_at=${at} WHERE id='${past}'; SET LOCAL ROLE authenticated;`;
 const reviewsForPastMeeting = `public.get_meeting_reviews('${past}')`;
 const maskedAnonymousReview = `
   (SELECT count(*) FROM ${reviewsForPastMeeting}
@@ -219,6 +220,10 @@ const cases: Array<[string, string | null, string, string?]> = [
  ['regular member cannot rewrite own past attendance', member, `UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='attending'`)}`],
  ['regular member cannot insert own past attendance', id(6), fails(`INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${id(6)}','attending')`)],
  ['regular member cannot upsert own past attendance', member, fails(`INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${member}','not_attending') ON CONFLICT(meeting_id,user_id) DO UPDATE SET status=excluded.status`)],
+ ['regular member can change own attendance after the meeting starts until the day ends in Korea', member, `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul')`)} INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${member}','not_attending') ON CONFLICT(meeting_id,user_id) DO UPDATE SET status=excluded.status; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='not_attending'`)}`],
+ ['regular member can insert own attendance on the meeting day', id(6), `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul')`)} INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${id(6)}','not_attending');`],
+ ['regular member cannot change another members attendance on the meeting day', id(6), `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul')`)} UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='attending'`)}`],
+ ['regular member cannot change own attendance once the meeting day ends', member, `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul') - interval '1 second'`)} UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='attending'`)}`],
  ['regular member cannot move past attendance to future', member, `UPDATE public.attendances SET meeting_id='${future}' WHERE id='${id(14)}'; ${is(`(SELECT meeting_id FROM public.attendances WHERE id='${id(14)}')='${past}'::uuid`)}`],
  ['host can correct past attendance', host, `UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='not_attending'`)}`],
  ['administrator can correct past attendance', admin, `UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='not_attending'`)}`],

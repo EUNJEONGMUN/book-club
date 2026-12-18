@@ -27,6 +27,16 @@ export function getKoreanMeetingDayDifference(scheduledAt: string, now = new Dat
   return (Date.parse(`${meetingDate}T00:00:00Z`) - Date.parse(`${currentDate}T00:00:00Z`)) / 86_400_000;
 }
 
+/** 다가오는/지난 모임을 나누는 기준: 한국 시간 오늘 0시. 모임 당일은 시작 후에도 다가오는 모임에 남는다. */
+export function getKoreanDayStart(now = new Date()): Date {
+  return new Date(`${getKoreanMeetingDateTime(now).date}T00:00:00+09:00`);
+}
+
+/** 모임 날짜(한국 시간)가 지났는지. 본인 참석 여부는 이때까지 바꿀 수 있다. */
+export function hasMeetingDayEnded(scheduledAt: string, now = new Date()): boolean {
+  return Date.parse(scheduledAt) < getKoreanDayStart(now).getTime();
+}
+
 export function hasMeetingStarted(scheduledAt: string, now = Date.now()): boolean {
   return Date.parse(scheduledAt) <= now;
 }

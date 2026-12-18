@@ -1,6 +1,6 @@
 'use client';
 
-import { useOptimistic, useTransition } from 'react';
+import { useOptimistic, useTransition, type ComponentProps } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { setAttendance } from '@/lib/actions/attendance';
@@ -11,7 +11,7 @@ import type { Attendance, AttendanceStatus, Profile } from '@/lib/types';
 type AttendanceWithProfile = Attendance & { profile: Profile };
 
 /**
- * 미래 모임 + 클럽 멤버 케이스 전용: 본인 토글 + 전체 카운트를 한 client wrapper에서 관리.
+ * 모임 당일까지 + 클럽 멤버 케이스 전용: 본인 토글 + 전체 카운트를 한 client wrapper에서 관리.
  * useOptimistic으로 클릭 즉시 본인 status와 카운트가 동시에 업데이트됨.
  * 서버 라운드트립이 끝나면 실제 prop으로 자연 전환.
  */
@@ -19,11 +19,16 @@ export function AttendanceSection({
   meetingId,
   initialAttendances,
   viewerProfile,
+  eligibleMembers,
+  canEdit,
   inDetail = false,
 }: {
   meetingId: string;
   initialAttendances: AttendanceWithProfile[];
   viewerProfile: Profile;
+  eligibleMembers?: ComponentProps<typeof AttendanceSummary>['eligibleMembers'];
+  /** 시작된 모임에서 작성자/관리자가 다른 멤버의 참석을 정정할 때. */
+  canEdit?: boolean;
   inDetail?: boolean;
 }) {
   const router = useRouter();
@@ -65,7 +70,7 @@ export function AttendanceSection({
   return (
     <>
       <AttendanceToggle status={myStatus} onChange={handleChange} inDetail={inDetail} />
-      <AttendanceSummary meetingId={meetingId} attendances={optimisticAttendances} inDetail={inDetail} />
+      <AttendanceSummary meetingId={meetingId} attendances={optimisticAttendances} eligibleMembers={eligibleMembers} canEdit={canEdit} inDetail={inDetail} />
     </>
   );
 }

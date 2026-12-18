@@ -1,6 +1,7 @@
 'use server';
 
 import { getSupabaseServer } from '@/lib/supabase/server';
+import { hasMeetingDayEnded } from '@/lib/meeting-time';
 import { revalidateMeetingPaths } from './_revalidate-meeting';
 import type { AttendanceStatus } from '@/lib/types';
 
@@ -10,7 +11,7 @@ type ActionResult = { ok: true } | { ok: false; error: string };
 
 /**
  * 참석 상태 설정. caller가 본인(target=caller)이거나 모임 작성자/관리자인 경우만 허용.
- * - 본인 + 미래 모임 → 항상 OK
+ * - 본인 + 모임 당일(한국 시간)까지 → 항상 OK
  * - 본인 + 지난 모임 → 작성자나 관리자가 아니면 거절 ("기록 보존")
  * - 타인 → 작성자/관리자만 OK (정정 권한)
  */
@@ -33,7 +34,7 @@ export async function setAttendanceFor(
   if (!meeting) return { ok: false, error: '모임을 찾을 수 없어요.' };
 
   const isCreator = meeting.created_by === user.id;
-  const isPast = new Date(meeting.scheduled_at) <= new Date();
+  const isPast = hasMeetingDayEnded(meeting.scheduled_at);
   const isSelf = targetUserId === user.id;
 
   // 권한 가드
