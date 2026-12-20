@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { BookSearch } from '@/components/meeting/BookSearch';
+import { BookCoverUploader } from '@/components/meeting/BookCoverUploader';
 import { LocationSearch } from '@/components/meeting/LocationSearch';
 import { SeasonalIcon } from '@/components/theme/SeasonalIcon';
 import type { KakaoBook } from '@/lib/actions/book-search';
@@ -89,6 +90,9 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
   }
 
   const coverUrl = form.watch('book_cover_url');
+  // 검색 결과의 표지 주소가 깨져도 '표지 없음'으로 보고 업로드를 허용한다.
+  const [brokenCoverUrl, setBrokenCoverUrl] = useState<string | null>(null);
+  const hasCover = Boolean(coverUrl) && coverUrl !== brokenCoverUrl;
   const { isDirty, isSubmitting } = form.formState;
   const hasDraft = isDirty || Boolean(bookQuery.trim() || placeQuery.trim());
   const cancelClassName = 'h-11 w-full';
@@ -108,18 +112,24 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
           }}
         />
         <div className="flex gap-4">
-          {/* 표지 미리보기 */}
-          <div className="shrink-0 w-20 h-28 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
-            {coverUrl ? (
-              <img
-                src={coverUrl}
-                alt="책 표지"
-                className="w-full h-full object-cover"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-              />
-            ) : (
-              <SeasonalIcon iconRole="book" className="size-7"><BookOpen className="size-7 text-muted-foreground" /></SeasonalIcon>
-            )}
+          {/* 표지 미리보기 + 업로드 */}
+          <div className="shrink-0 space-y-2">
+            <div className="w-20 h-28 rounded-lg bg-muted overflow-hidden flex items-center justify-center">
+              {hasCover ? (
+                <img
+                  src={coverUrl}
+                  alt="책 표지"
+                  className="w-full h-full object-cover"
+                  onError={() => setBrokenCoverUrl(coverUrl ?? null)}
+                />
+              ) : (
+                <SeasonalIcon iconRole="book" className="size-7"><BookOpen className="size-7 text-muted-foreground" /></SeasonalIcon>
+              )}
+            </div>
+            <BookCoverUploader
+              hasCover={hasCover}
+              onChange={(url) => form.setValue('book_cover_url', url, { shouldDirty: true, shouldValidate: true })}
+            />
           </div>
 
           {/* 제목 / 저자 */}
@@ -145,7 +155,7 @@ export function MeetingForm({ defaultValues, presenterOptions, onSubmit, submitL
           </div>
         </div>
 
-        {/* 표지 URL은 검색으로 자동 입력 — hidden으로 유지 */}
+        {/* 표지 URL은 검색 또는 업로드로 입력 — hidden으로 유지 */}
         <input type="hidden" {...form.register('book_cover_url')} />
       </MeetingFormSection>
 
