@@ -46,6 +46,7 @@ function checkAs(user: string | null, body: string, role = 'authenticated') {
 }
 const fails = (statement: string, state = 'insufficient_privilege') => `DO $$ DECLARE rejected boolean:=false; BEGIN BEGIN ${statement}; EXCEPTION WHEN ${state} THEN rejected:=true; END; IF NOT rejected THEN RAISE EXCEPTION 'Expected rejection'; END IF; END $$;`;
 const is = (condition: string) => `SELECT pg_temp.check_true(${condition});`;
+const bookCover = `RESET ROLE; INSERT INTO storage.objects(id,bucket_id,name,owner_id) VALUES ('${id(41)}','book-covers','phase2-existing.png','${host}'); SET LOCAL ROLE authenticated;`;
 const reschedulePast = (at: string) => `RESET ROLE; UPDATE public.meetings SET scheduled_at=${at} WHERE id='${past}'; SET LOCAL ROLE authenticated;`;
 const reviewsForPastMeeting = `public.get_meeting_reviews('${past}')`;
 const maskedAnonymousReview = `
@@ -220,6 +221,9 @@ const cases: Array<[string, string | null, string, string?]> = [
  ['regular member cannot rewrite own past attendance', member, `UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='attending'`)}`],
  ['regular member cannot insert own past attendance', id(6), fails(`INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${id(6)}','attending')`)],
  ['regular member cannot upsert own past attendance', member, fails(`INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${member}','not_attending') ON CONFLICT(meeting_id,user_id) DO UPDATE SET status=excluded.status`)],
+ ['member can upload a book cover', member, `INSERT INTO storage.objects(bucket_id,name) VALUES ('book-covers','phase2-cover.png');`],
+ ['pending user cannot upload a book cover', pending, fails(`INSERT INTO storage.objects(bucket_id,name) VALUES ('book-covers','phase2-cover.png')`)],
+ ['member cannot overwrite an existing book cover', member, `${bookCover} UPDATE storage.objects SET metadata='{"replaced":true}' WHERE id='${id(41)}'; ${is(`(SELECT metadata FROM storage.objects WHERE id='${id(41)}') IS NULL`)}`],
  ['regular member can change own attendance after the meeting starts until the day ends in Korea', member, `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul')`)} INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${member}','not_attending') ON CONFLICT(meeting_id,user_id) DO UPDATE SET status=excluded.status; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='not_attending'`)}`],
  ['regular member can insert own attendance on the meeting day', id(6), `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul')`)} INSERT INTO public.attendances(meeting_id,user_id,status) VALUES ('${past}','${id(6)}','not_attending');`],
  ['regular member cannot change another members attendance on the meeting day', id(6), `${reschedulePast(`date_trunc('day', now(), 'Asia/Seoul')`)} UPDATE public.attendances SET status='not_attending' WHERE id='${id(14)}'; ${is(`(SELECT status FROM public.attendances WHERE id='${id(14)}')='attending'`)}`],
